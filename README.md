@@ -1,4 +1,4 @@
-# Global Clean Water Access & Crowdsourced Monitoring System (AquaWatch GIS)
+# Global Clean Water Access & Crowdsourced Monitoring System- AquaWatch GIS
 
 
 ---
