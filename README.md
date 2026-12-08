@@ -1,73 +1,83 @@
-# Global Clean Water Access & Crowdsourced Monitoring System- AquaWatch GIS
-
-
----
+# AquaWatch GIS: Clean & Potable Water Access Map
 
 ## 1. Project Overview & Study Area
-**AquaWatch GIS** is a scalable, global spatial decision-support and crowdsourced monitoring system designed to map public clean drinking water sources, evaluate spatial accessibility, and track infrastructure/water quality issues in real time. 
+**AquaWatch GIS** is a web-based Geographic Information System (Web GIS) designed to map clean and potable water sources, analyze spatial access, and manage citizen reports under municipal control.
 
-* **System Scope (Global):** The database architecture and spatial data model are designed to operate globally using standardized geographic coordinates (`EPSG:4326`) and administrative hierarchies (`Country -> City -> District`).
-* **Pilot Implementation (Ankara, Türkiye):** For database realization, spatial querying, and initial engineering validation, **Ankara** is selected as the pilot study area across its central districts (e.g., Çankaya, Mamak, Altındağ, Yenimahalle, Keçiören).
+* **Global Design, Local Pilot:** The database structure is designed to work anywhere in the world (`EPSG:4326`), while **Konya, Türkiye** is selected as the pilot study area for database implementation and spatial testing.
+* **Water Source Categories:** The map displays two main categories with different icons:
+  1. **Potable Water Sources:** Public drinking fountains, clean tap water points, and water refill stations.
+  2. **Clean Utility Water Sources:** Clean water points suitable for general cleaning, agriculture, or emergency non-drinking use.
+* **Approval Workflow:** Citizens can suggest new water sources on the map, but **new sources remain hidden from the public map until they are checked and approved by the municipality.**
 
 ---
 
-## 2. Alignment with UN Sustainable Development Goals (UN SDGs)
-This project directly contributes to the United Nations 2030 Agenda for Sustainable Development:
+## 2. UN Sustainable Development Goals (UN SDGs)
+This project supports two key United Nations Sustainable Development Goals:
 
-* **Primary Goal — SDG 6: Clean Water and Sanitation**
-  * **Target 6.1:** *By 2030, achieve universal and equitable access to safe and affordable drinking water for all.* The system quantifies spatial coverage of public drinking water points and identifies underserved neighborhoods ("water deserts").
-  * **Target 6.b:** *Support and strengthen the participation of local communities in improving water and sanitation management.* Citizens actively report outages, contamination, or physical damage via geolocated submissions.
-* **Secondary Goal — SDG 11: Sustainable Cities and Communities**
-  * **Target 11.5 & 11.b:** Enhances urban resilience during droughts, infrastructure failures, or natural disasters (such as earthquakes) by maintaining an up-to-date spatial inventory of emergency and public potable water points.
+* **SDG 6: Clean Water and Sanitation**
+  * **Target 6.1:** *Safe and affordable drinking water for all.* The system helps municipalities see which districts in Konya have enough drinking water points and which areas need new ones.
+  * **Target 6.b:** *Local community participation.* Citizens can report broken fountains, water pollution, or suggest new water points directly to the municipality.
+* **SDG 11: Sustainable Cities and Communities**
+  * **Target 11.5:** Helps cities stay prepared during droughts or emergencies by keeping an accurate, verified map of all active clean water sources.
 
 ---
 
 ## 3. Geospatial Engineering Process & Problem Definition
 ### Problem Statement
-Rapid urbanization, climate-induced water stress, and aging distribution networks create spatial disparities in access to free, safe public drinking water. Meanwhile, local authorities often lack real-time, street-level feedback regarding broken public fountains, low water pressure, or potential contamination.
+In large cities like Konya, public water sources are not distributed equally across all districts. Also, municipal teams often learn late when a public fountain breaks down or water becomes dirty. Meanwhile, unverified user data on public maps can mislead citizens.
 
-### Geospatial Engineering Workflow
-1. **Multi-Scale Spatial Hierarchy & Accessibility Analysis:** Intersecting public water source locations (`Point`) with administrative district boundaries (`Polygon`) and generating metric service-area buffers (e.g., 300 m and 500 m walking distance) to calculate served vs. underserved population ratios per district.
-2. **Crowdsourced Incident Spatial Matching:** Associating citizen-submitted incident reports (`Point` geometries with timestamps and categories) with the nearest registered water infrastructure using spatial proximity queries (`ST_DWithin`) to detect failure clusters.
-3. **Water Quality & Maintenance Lifecycle:** Linking periodic field inspections and water quality parameters (e.g., pH, turbidity, residual chlorine, operational status) to spatial assets to monitor service reliability over time.
+### Engineering Workflow
+1. **Accessibility & Buffer Analysis:** Creating walking-distance buffers (e.g., 300 m and 500 m) around approved water sources (`Point`) and intersecting them with Konya district boundaries (`Polygon`) to find underserved neighborhoods.
+2. **Crowdsourced Reporting & Spatial Matching:** Linking citizen issue reports (`Point`) to the nearest water source (`ST_DWithin`) so municipal teams can see problem areas on their dashboard.
+3. **Two-Step Verification Process:** Separating *Pending (Unverified)* user submissions from *Approved (Public)* water sources to guarantee map accuracy and public health safety.
 
 ---
 
 ## 4. Legal and Ethical Aspects
-### Legal Considerations
-* **Data Privacy & Protection (GDPR / KVKK):** Collecting geolocated citizen reports involves personal identifiers and precise user coordinates at submission time. The system enforces data minimization by collecting coordinates only upon explicit submission (no background tracking), encrypting user credentials, and anonymizing reporter identities in public map layers.
-* **Potable Water Regulations:** Water quality thresholds and inspection statuses align with national and international drinking water standards (e.g., WHO Guidelines for Drinking-Water Quality and Türkiye's *İnsani Tüketim Amaçlı Sular Hakkında Yönetmelik*).
-* **Open Data Licensing:** Administrative boundaries, road networks, and baseline water point inventories comply with open data licenses such as OpenStreetMap (`ODbL`) and municipal open data portals.
+### Legal Aspects
+* **Personal Data Protection (KVKK / GDPR):** User names, emails, and passwords are kept private. Location coordinates are collected only when a user submits a report or suggests a water source, with clear user consent.
+* **Drinking Water Standards:** Potable water labels are only given after field tests meet national health regulations (*İnsani Tüketim Amaçlı Sular Hakkında Yönetmelik*).
+* **Open Data Rules:** District boundaries and base maps follow open data licenses such as OpenStreetMap (`ODbL`).
 
 ### Ethical Principles
-* **Spatial Equity & Digital Divide Mitigation:** Relying solely on crowdsourced reports can bias maintenance toward digitally active, higher-income neighborhoods. Combining citizen reports with objective spatial buffer analysis ensures underserved and peripheral districts receive equitable infrastructure investment.
-* **Public Health Safety & Misinformation Prevention:** Unverified citizen reports alleging "water contamination" are flagged as *Pending Verification* until validated by an authorized inspector—preventing public panic while still issuing timely precautionary advisories.
+* **Public Health Safety:** Citizens cannot publish unverified water sources directly to the public map. Every new source must pass municipal inspection so nobody drinks unsafe water by mistake.
+* **Fair Access (Spatial Equity):** Combining citizen reports with spatial buffer analysis ensures that rural or low-income districts in Konya receive equal attention, not just areas with high smartphone usage.
 
 ---
 
-## 5. Mini-World Definition & Stakeholders
+## 5. Mini-World Definition & Stakeholders (Actors)
 ### Mini-World
-> *"The mini-world encompasses global administrative districts (with boundary polygons and demographic attributes), public clean water sources (fountains, refill stations, emergency water distribution points), registered platform users (citizens and municipal inspectors), geolocated crowdsourced issue reports, and field maintenance/water quality inspection records."*
+> *"The system stores administrative districts (Konya), public water sources (potable and clean utility water), system users (citizens and municipal staff), citizen issue reports, and field inspection records. All citizen suggestions stay pending until verified by the municipal team."*
 
 ### Stakeholders (Actors)
-1. **Citizen (General User):** Views nearby active clean water sources, checks operational/water quality statuses, and submits geolocated reports (outage, contamination, structural damage, or new source request).
-2. **Municipal Inspector / Field Technician:** Reviews assigned citizen reports, conducts on-site water quality tests and physical maintenance, and updates water source statuses.
-3. **Urban Planner / System Administrator:** Analyzes district-level water accessibility gaps, validates new water source additions, and manages system users and spatial datasets.
+1. **Citizen:**
+   * Views approved potable and clean water sources on the map with different icons.
+   * Sends issue reports (e.g., *broken tap, no water, dirty water*) to the municipality system.
+   * Suggests new water source locations (saved as *Pending* until approved).
+2. **Municipal Field Survey Team:**
+   * Visits reported water sources and newly suggested locations in the field.
+   * Tests water quality (pH, cleanliness) and checks physical condition.
+   * Submits field inspection reports to the system.
+3. **Municipal Data Reviewer:**
+   * Reviews citizen suggestions and field survey reports.
+   * Approves or rejects new water sources (making approved ones visible on the public map).
+   * Updates source status (*Active, Under Maintenance, Out of Service*) and analyzes district water coverage.
 
 ---
 
 ## 6. System Requirements
 ### Functional Requirements (FR)
-* **FR1 (Spatial Asset Management):** The system shall store, categorize, and visualize public water sources globally within hierarchical administrative boundaries (`Country`, `City`, `District`).
-* **FR2 (Crowdsourced Reporting):** Authenticated citizens shall be able to submit geolocated issue reports attached to existing water points or propose new water locations.
-* **FR3 (Spatial Accessibility & Buffer Analysis):** The system shall compute walking-distance service buffers around active water sources and identify underserved areas within each district.
-* **FR4 (Inspection & Status Management):** Authorized inspectors shall log water quality test results and transition water source states (`Active`, `Under Maintenance`, `Contaminated`, `Out of Service`).
-* **FR5 (Spatial & Attribute Querying):** Users shall be able to locate the $k$-nearest active clean water sources from any given coordinate and filter assets by district, source type, or operational status.
+* **FR1 (Categorized Map Display):** The system shall store and display approved water sources using distinct icons for *Potable Water* and *Clean Utility Water*.
+* **FR2 (Citizen Issue Reporting):** Registered citizens shall be able to submit geolocated problem reports that go directly to the municipal dashboard.
+* **FR3 (New Source Suggestion & Approval):** Citizens shall be able to propose new water points, which remain hidden (`is_approved = FALSE`) until verified by the Municipal Data Reviewer.
+* **FR4 (Field Inspection Management):** The Field Survey Team shall record water quality test results and maintenance status for each water point.
+* **FR5 (Spatial Querying & Coverage):** Users shall be able to find the nearest active potable water source, and planners shall calculate district-level buffer coverage in Konya.
 
 ### Non-Functional Requirements (NFR)
-* **NFR1 (Coordinate Reference System & Precision):** Spatial geometries shall be stored in `EPSG:4326` (WGS 84) for global compatibility and transformed dynamically to appropriate local projected CRS (e.g., `EPSG:5259` / `EPSG:32636` for Ankara) or `GEOGRAPHY` types for accurate metric distance and area computations.
-* **NFR2 (Data & Spatial Integrity):** Relational constraints (PK/FK) and spatial validation rules (`ST_IsValid`) shall prevent orphaned reports and invalid geometries.
-* **NFR3 (Security & Privacy):** Role-Based Access Control (RBAC) shall restrict inspection logging and status verification to authorized personnel while protecting personal user data.
+* **NFR1 (Spatial Reference System):** Data shall be stored in `EPSG:4326` (WGS 84) for global compatibility and projected to `EPSG:5255` / `EPSG:32636` (or `GEOGRAPHY`) for accurate distance and buffer calculations in Konya.
+* **NFR2 (Data Integrity):** Primary/Foreign keys and geometry checks (`ST_IsValid`) shall prevent invalid locations or missing links.
+* **NFR3 (Role-Based Access Control):** Only authorized municipal staff can approve water sources or change official water quality statuses.
+
 
 ## Author
 **Nil Işıl**
