@@ -103,26 +103,26 @@ let waterSources = konyaLocations.map((loc, idx) => ({
 if (document.getElementById('map')) {
     const map = L.map('map').setView([38.05, 32.65], 8);
 
-    // OSM-based Voyager (No Access Blocked issue locally or on GitHub Pages)
-    const osmVoyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO | AquaWatch GIS',
-        subdomains: 'abcd',
+    // Classic OpenStreetMap (GitHub Pages HTTPS üzerinde anahtarsız çalışır)
+    const osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | AquaWatch GIS',
         maxZoom: 19
     }).addTo(map);
 
-    // Classic OpenStreetMap (Works over HTTPS on GitHub Pages)
-    const osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors | AquaWatch GIS',
-        maxZoom: 19
+    // OpenTopoMap (Topografik Harita - Anahtarsız)
+    const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap',
+        maxZoom: 17
     });
 
+    // Esri World Imagery (Uydu Görüntüsü - Anahtarsız)
     const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri'
     });
 
     L.control.layers({
-        "OpenStreetMap (Voyager)": osmVoyager,
-        "OpenStreetMap (Classic)": osmStandard,
+        "OpenStreetMap (Standard)": osmStandard,
+        "OpenTopoMap (Topographic)": openTopo,
         "Satellite Imagery": esriSatellite
     }).addTo(map);
 
@@ -362,9 +362,7 @@ if (document.getElementById('map')) {
     renderMap();
 }
 
-// ==========================================
-// PAGE 2: DIRECTORY TABLE (su_kaynaklari.html)
-// ==========================================
+
 if (document.getElementById('directoryTableBody')) {
     window.filterDirectory = function () {
         const q = document.getElementById('searchInput').value.toLowerCase();
