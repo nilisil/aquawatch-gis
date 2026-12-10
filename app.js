@@ -103,26 +103,27 @@ let waterSources = konyaLocations.map((loc, idx) => ({
 if (document.getElementById('map')) {
     const map = L.map('map').setView([38.05, 32.65], 8);
 
-    // Classic OpenStreetMap (GitHub Pages HTTPS üzerinde anahtarsız çalışır)
-    const osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | AquaWatch GIS',
+    // 1. Esri World Street Map (Keyless, no Referer block, reliable street basemap)
+    const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri | Data &copy; OpenStreetMap contributors | AquaWatch GIS',
         maxZoom: 19
     }).addTo(map);
 
-    // OpenTopoMap (Topografik Harita - Anahtarsız)
-    const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap',
-        maxZoom: 17
+    // 2. OpenStreetMap Deutschland (Keyless OSM mirror that works cleanly on GitHub Pages)
+    const osmDE = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors | AquaWatch GIS',
+        maxZoom: 18
     });
 
-    // Esri World Imagery (Uydu Görüntüsü - Anahtarsız)
+    // 3. Esri Satellite Imagery
     const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri'
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
     });
 
     L.control.layers({
-        "OpenStreetMap (Standard)": osmStandard,
-        "OpenTopoMap (Topographic)": openTopo,
+        "Street Map (OSM / Esri)": esriStreet,
+        "OpenStreetMap (Standard)": osmDE,
         "Satellite Imagery": esriSatellite
     }).addTo(map);
 
@@ -362,7 +363,9 @@ if (document.getElementById('map')) {
     renderMap();
 }
 
-
+// ==========================================
+// PAGE 2: DIRECTORY TABLE (su_kaynaklari.html)
+// ==========================================
 if (document.getElementById('directoryTableBody')) {
     window.filterDirectory = function () {
         const q = document.getElementById('searchInput').value.toLowerCase();
