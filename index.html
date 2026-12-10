@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AquaWatch GIS — Konya Clean & Potable Water Access Map</title>
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Turf.js for Spatial Analysis -->
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+    <!-- FontAwesome for Map Symbols -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <i class="fa-solid fa-droplet"></i>
+        <div>
+            <h1>AquaWatch GIS <span>All Konya Region (OSM Base)</span></h1>
+        </div>
+    </div>
+    <div class="role-switch">
+        <a href="su_kaynaklari.html" class="nav-link-btn">
+            <i class="fa-solid fa-list-check"></i> Water Inventory
+        </a>
+        <button id="btnCitizenMode" class="role-btn active" onclick="setRole('Citizen')">
+            <i class="fa-solid fa-user"></i> Citizen View
+        </button>
+        <button id="btnReviewerMode" class="role-btn" onclick="setRole('DataReviewer')">
+            <i class="fa-solid fa-shield-halved"></i> Municipality Reviewer
+        </button>
+    </div>
+</header>
+
+<div class="main-container">
+    <aside>
+        <!-- Stats Summary -->
+        <div class="card">
+            <h3><i class="fa-solid fa-chart-pie"></i> Konya Region Water Inventory</h3>
+            <div class="stats-grid">
+                <div class="stat-box"><strong id="statPotable">0</strong><span>Potable</span></div>
+                <div class="stat-box"><strong id="statUtility">0</strong><span>Clean Utility</span></div>
+                <div class="stat-box"><strong id="statPending">0</strong><span>Pending Audit</span></div>
+            </div>
+        </div>
+
+        <!-- Map Legend & Filters -->
+        <div class="card">
+            <h3><i class="fa-solid fa-layer-group"></i> Map Symbols & OSM Layers</h3>
+            <div class="filter-row">
+                <label class="filter-label">
+                    <input type="checkbox" id="chkPotable" checked onchange="renderMap()" />
+                    <span class="badge-icon" style="background:#0284c7;"><i class="fa-solid fa-droplet"></i></span>
+                    Potable Water (İçilebilir Su)
+                </label>
+            </div>
+            <div class="filter-row">
+                <label class="filter-label">
+                    <input type="checkbox" id="chkUtility" checked onchange="renderMap()" />
+                    <span class="badge-icon" style="background:#10b981;"><i class="fa-solid fa-faucet-drip"></i></span>
+                    Clean Utility (Kullanım Suyu)
+                </label>
+            </div>
+            <div class="filter-row">
+                <label class="filter-label">
+                    <input type="checkbox" id="chkMaintenance" checked onchange="renderMap()" />
+                    <span class="badge-icon" style="background:#f97316;"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    Maintenance / Reported
+                </label>
+            </div>
+            <div class="filter-row" id="pendingFilterRow" style="display:none;">
+                <label class="filter-label">
+                    <input type="checkbox" id="chkPending" checked onchange="renderMap()" />
+                    <span class="badge-icon" style="background:#a855f7;"><i class="fa-solid fa-hourglass-half"></i></span>
+                    Pending Approval (Hidden Publicly)
+                </label>
+            </div>
+            <div style="margin-top:8px;">
+                <label style="font-size:0.75rem; color:#94a3b8; display:block; margin-bottom:4px;">Zoom to Region / District:</label>
+                <select id="regionZoom" onchange="zoomToRegion(this.value)">
+                    <option value="all">All Konya Province (Tüm Konya)</option>
+                    <option value="center">Konya City Center (Selçuklu / Meram / Karatay)</option>
+                    <option value="north">Northern Plains (Cihanbeyli / Kulu / Altınekin)</option>
+                    <option value="west">Western Lakes (Beyşehir / Seydişehir / Akşehir / Ilgın)</option>
+                    <option value="south">Southern Highlands (Bozkır / Hadim / Taşkent)</option>
+                    <option value="east">Eastern Basin (Ereğli / Karapınar / Halkapınar)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Citizen Spatial Tools -->
+        <div class="card">
+            <h3><i class="fa-solid fa-location-crosshairs"></i> Spatial Tools & Crowdsourcing</h3>
+            <div class="btn-group">
+                <button class="action-btn btn-nearest" onclick="activateNearestTool()">
+                    <i class="fa-solid fa-route"></i> Find Nearest Potable Water
+                </button>
+                <button class="action-btn btn-suggest" onclick="toggleForm('suggestForm')">
+                    <i class="fa-solid fa-plus-circle"></i> Suggest Source
+                </button>
+                <button class="action-btn btn-report" onclick="toggleForm('reportForm')">
+                    <i class="fa-solid fa-bullhorn"></i> Report Issue
+                </button>
+            </div>
+            <p id="toolStatus" class="coord-hint" style="margin-top:8px;">
+                Tip: Switch base maps at top-right (OSM Voyager / Classic / Satellite). Click any pin for pH & NTU details.
+            </p>
+
+            <!-- Suggest New Source Form -->
+            <form id="suggestForm" class="form-box" onsubmit="submitNewSource(event)">
+                <strong style="font-size:0.82rem; color:#10b981;">Suggest New Water Source (Requires Approval)</strong>
+                <input type="text" id="newSourceName" placeholder="Source Name (e.g., Kulu Park Çeşmesi)" required />
+                <input type="text" id="newSourceDistrict" placeholder="District / Town (e.g., Kulu, Çumra, Meram)" required />
+                <select id="newSourceCategory">
+                    <option value="Potable">Potable Water (İçilebilir Su)</option>
+                    <option value="CleanUtility">Clean Utility Water (Temiz Kullanım Suyu)</option>
+                </select>
+                <input type="text" id="newSourceCoords" placeholder="Click map to pick coordinates..." readonly required />
+                <button type="submit" class="action-btn btn-suggest">Submit for Municipal Review</button>
+            </form>
+
+            <!-- Report Issue Form -->
+            <form id="reportForm" class="form-box" onsubmit="submitIssueReport(event)">
+                <strong style="font-size:0.82rem; color:#ef4444;">Report Water / Tap Issue</strong>
+                <select id="reportSourceSelect"></select>
+                <select id="reportIssueType">
+                    <option value="NoWater">No Water (Su Akmıyor)</option>
+                    <option value="DirtyWater">Dirty / Turbid Water (Kirli Su)</option>
+                    <option value="BrokenTap">Broken Tap / Leak (Kırık Musluk)</option>
+                </select>
+                <textarea id="reportDesc" rows="2" placeholder="Describe the issue..." required></textarea>
+                <button type="submit" class="action-btn btn-report">Send to Municipality</button>
+            </form>
+        </div>
+
+        <!-- Municipality Data Reviewer Queue -->
+        <div class="card" id="reviewerPanel" style="display:none; border-color:#f59e0b;">
+            <h3 style="color:#f59e0b;"><i class="fa-solid fa-clipboard-check"></i> Data Reviewer Queue</h3>
+            <p class="coord-hint" style="margin-bottom:8px;">
+                Unverified citizen suggestions remain hidden from the public map until approved here:
+            </p>
+            <div id="pendingList"></div>
+        </div>
+    </aside>
+
+    <div id="map"></div>
+</div>
+
+<!-- Application Logic -->
+<script src="app.js"></script>
+</body>
+</html>

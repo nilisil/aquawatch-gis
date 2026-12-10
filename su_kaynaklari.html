@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AquaWatch GIS — Konya Water Sources Directory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body class="directory-body">
+
+<header>
+    <div class="brand">
+        <i class="fa-solid fa-droplet"></i>
+        <div>
+            <h1>AquaWatch GIS <span>Verified Water Sources Directory</span></h1>
+        </div>
+    </div>
+    <div class="role-switch">
+        <a href="index.html" class="nav-link-btn">
+            <i class="fa-solid fa-map-location-dot"></i> Back to Interactive Map
+        </a>
+    </div>
+</header>
+
+<main class="directory-container">
+    <div class="card">
+        <h3><i class="fa-solid fa-filter"></i> Filter Public Water Sources (Konya Province)</h3>
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search by source name or district (e.g., Selçuklu, Kulu, Beyşehir)..." oninput="filterDirectory()" />
+            <select id="categoryFilter" onchange="filterDirectory()">
+                <option value="ALL">All Categories (Tüm Kategoriler)</option>
+                <option value="Potable">Potable Water (İçilebilir Su)</option>
+                <option value="CleanUtility">Clean Utility Water (Temiz Kullanım Suyu)</option>
+            </select>
+            <select id="statusFilter" onchange="filterDirectory()">
+                <option value="ALL">All Public Statuses</option>
+                <option value="Active">Active (Aktif)</option>
+                <option value="Maintenance">Maintenance (Bakımda)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3><i class="fa-solid fa-table"></i> Approved Public Inventory (<span id="visibleCount">0</span> Sources)</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Source Name</th>
+                        <th>District</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Water Quality (pH / NTU)</th>
+                        <th>Coordinates (EPSG:4326)</th>
+                        <th>Last Field Audit</th>
+                    </tr>
+                </thead>
+                <tbody id="directoryTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
