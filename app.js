@@ -218,6 +218,7 @@ function applyLanguage() {
         layerToggle.setAttribute('data-label', t('layer_btn'));
         layerToggle.setAttribute('title', t('layer_btn'));
     }
+    if (typeof window.updateBasemapLabels === 'function') window.updateBasemapLabels();
 
     if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof window.renderMap === 'function') window.renderMap();
@@ -630,28 +631,25 @@ let waterSources = konyaLocations.map((loc, idx) => ({
 if (document.getElementById('map')) {
     const map = L.map('map', { zoomControl: true }).setView([38.05, 32.65], 8);
 
-    // Fixed Basemap Layers (Single L.TileLayer instances so Leaflet radio switcher works reliably)
-    const cleanPositronLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19
-    }).addTo(map);
-
     const osmStandardLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
-    });
+    }).addTo(map);
 
     const esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 19
     });
 
-    L.control.layers({
-        "Sade Harita (Positron)": cleanPositronLayer,
-        "Sokak Haritası (OSM)": osmStandardLayer,
-        "Uydu Görüntüsü": esriSatelliteLayer
-    }, null, { position: 'topright' }).addTo(map);
+    let basemapControl = null;
+    window.updateBasemapLabels = function () {
+        if (basemapControl) map.removeControl(basemapControl);
+        basemapControl = L.control.layers({
+            "Street Map (OSM)": osmStandardLayer,
+            "Satellite View": esriSatelliteLayer
+        }, null, { position: 'topright' }).addTo(map);
+    };
+    window.updateBasemapLabels();
 
     const markersCluster = L.markerClusterGroup({
         maxClusterRadius: 42,
