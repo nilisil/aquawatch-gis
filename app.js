@@ -4,8 +4,9 @@
 const I18N = {
     tr: {
         nav_inventory: "Envanter",
-        nav_citizen: "Vatandaş",
-        nav_reviewer: "Denetleyici",
+        nav_citizen_login: "Vatandaş Girişi",
+        nav_muni_login: "Belediye Girişi",
+        btn_logout: "Çıkış",
         nav_map: "Harita",
         sheet_title: "Katmanlar ve Araçlar",
         sec_region: "Bölge Seçimi",
@@ -39,15 +40,20 @@ const I18N = {
         iss_broken: "Kırık Musluk / Sızıntı",
         lbl_desc: "Açıklama",
         btn_send_report: "Bildirimi Gönder",
-        sec_queue: "Gözden Geçirme Kuyruğu",
+        sec_muni_queue: "Belediye Onay Kuyruğu",
+        sec_add_muni_user: "Belediye Kullanıcısı Tanımla (Admin)",
+        lbl_fullname: "Ad Soyad",
+        lbl_unit: "Birim / İlçe",
+        btn_create_muni_user: "Belediye Hesabı Oluştur",
         btn_approve: "Onayla",
         btn_reject: "Reddet",
         queue_empty: "Onay bekleyen kaynak önerisi bulunmuyor.",
+        msg_login_required: "Kaynak önermek veya sorun bildirmek için önce Vatandaş ya da Belediye girişi yapın.",
         msg_pick_suggest: "Önerilen nokta için harita üzerinde bir konuma tıklayın.",
         msg_pick_nearest: "En yakın içilebilir su kaynağını bulmak için haritada konumunuzu seçin.",
         msg_coords_ok: "Konum seçildi. Bilgileri doldurup gönderebilirsiniz.",
         msg_coords_err: "Lütfen önce harita üzerinden bir konum seçin.",
-        msg_suggest_ok: "Öneri kaydedildi. Denetleyici onayından sonra haritada yayınlanacaktır.",
+        msg_suggest_ok: "Öneri kaydedildi. Belediye onayından sonra haritada yayınlanacaktır.",
         msg_report_ok: "Bildirim iletildi. Kaynak durumu bakımda olarak güncellendi.",
         msg_nearest_res: "En yakın içilebilir su:",
         pop_district: "İlçe",
@@ -58,9 +64,6 @@ const I18N = {
         st_active: "Aktif",
         st_pending: "Onay Bekliyor",
         layer_btn: "Altlık",
-        layer_clean: "Sade Harita (Positron)",
-        layer_street: "Sokak Haritası (OSM)",
-        layer_sat: "Uydu Görüntüsü",
         dir_search_lbl: "Kaynak veya İlçe Ara",
         opt_all_cat: "Tüm Kategoriler",
         opt_all_st: "Tüm Durumlar",
@@ -69,12 +72,32 @@ const I18N = {
         th_quality: "Su Kalitesi (pH / NTU)",
         th_coords: "Koordinat",
         th_audit: "Son Denetim",
-        dir_empty: "Eşleşen su kaynağı bulunamadı."
+        dir_empty: "Eşleşen su kaynağı bulunamadı.",
+        modal_auth_title: "Sistem Girişi",
+        role_citizen: "Vatandaş",
+        role_municipality: "Belediye",
+        tab_login: "Giriş Yap",
+        tab_register: "Kayıt Ol",
+        muni_admin_only_note: "Belediye personeli için dış kayıt kapalıdır. Yalnızca sistem yöneticisi (Admin) tarafından tanımlanan e-posta ve şifre ile giriş yapılabilir.",
+        lbl_email: "E-posta",
+        lbl_password: "Şifre",
+        lbl_first_name: "İsim",
+        lbl_last_name: "Soyisim",
+        lbl_tc: "T.C. Kimlik No",
+        lbl_phone: "Telefon Numarası",
+        btn_login: "Giriş Yap",
+        btn_register: "Kayıt Ol",
+        err_invalid_login: "E-posta veya şifre hatalı.",
+        err_tc_invalid: "Lütfen geçerli 11 haneli T.C. Kimlik Numarası girin.",
+        err_email_exists: "Bu e-posta adresi zaten kayıtlı.",
+        ok_registered: "Kayıt tamamlandı ve oturum açıldı.",
+        ok_muni_added: "Yeni belediye personeli hesabı oluşturuldu."
     },
     en: {
         nav_inventory: "Inventory",
-        nav_citizen: "Citizen",
-        nav_reviewer: "Reviewer",
+        nav_citizen_login: "Citizen Login",
+        nav_muni_login: "Municipality Login",
+        btn_logout: "Logout",
         nav_map: "Map",
         sheet_title: "Layers & Tools",
         sec_region: "Region",
@@ -108,15 +131,20 @@ const I18N = {
         iss_broken: "Broken Tap / Leak",
         lbl_desc: "Description",
         btn_send_report: "Send Report",
-        sec_queue: "Review Queue",
+        sec_muni_queue: "Municipality Approval Queue",
+        sec_add_muni_user: "Add Municipality Staff (Admin)",
+        lbl_fullname: "Full Name",
+        lbl_unit: "Department / District",
+        btn_create_muni_user: "Create Municipality Account",
         btn_approve: "Approve",
         btn_reject: "Reject",
         queue_empty: "No pending source suggestions.",
+        msg_login_required: "Please log in as a Citizen or Municipality user to suggest sources or report issues.",
         msg_pick_suggest: "Click on the map to set the suggested source location.",
         msg_pick_nearest: "Click your location on the map to find the nearest potable water.",
         msg_coords_ok: "Location captured. Complete the form and submit.",
         msg_coords_err: "Please select a location on the map first.",
-        msg_suggest_ok: "Suggestion recorded. It will appear publicly once approved.",
+        msg_suggest_ok: "Suggestion recorded. It will appear publicly once approved by the municipality.",
         msg_report_ok: "Report submitted. Source status updated to Maintenance.",
         msg_nearest_res: "Nearest potable water:",
         pop_district: "District",
@@ -127,9 +155,6 @@ const I18N = {
         st_active: "Active",
         st_pending: "Pending Approval",
         layer_btn: "Basemap",
-        layer_clean: "Clean Map (Positron)",
-        layer_street: "Street Map (OSM)",
-        layer_sat: "Satellite Imagery",
         dir_search_lbl: "Search Source or District",
         opt_all_cat: "All Categories",
         opt_all_st: "All Statuses",
@@ -138,7 +163,26 @@ const I18N = {
         th_quality: "Water Quality (pH / NTU)",
         th_coords: "Coordinates",
         th_audit: "Last Audit",
-        dir_empty: "No matching water sources found."
+        dir_empty: "No matching water sources found.",
+        modal_auth_title: "Account Sign In",
+        role_citizen: "Citizen",
+        role_municipality: "Municipality",
+        tab_login: "Sign In",
+        tab_register: "Register",
+        muni_admin_only_note: "Public registration is disabled for Municipality staff. Only accounts provisioned by the system Admin can sign in.",
+        lbl_email: "Email",
+        lbl_password: "Password",
+        lbl_first_name: "First Name",
+        lbl_last_name: "Last Name",
+        lbl_tc: "Turkish ID Number (T.C.)",
+        lbl_phone: "Phone Number",
+        btn_login: "Sign In",
+        btn_register: "Register",
+        err_invalid_login: "Invalid email or password.",
+        err_tc_invalid: "Please enter a valid 11-digit Turkish ID Number.",
+        err_email_exists: "This email is already registered.",
+        ok_registered: "Registration complete. You are now signed in.",
+        ok_muni_added: "New municipality user account created."
     }
 };
 
@@ -157,8 +201,39 @@ window.toggleTheme = function () {
     currentTheme = currentTheme === 'light' ? 'dark' : 'light';
     localStorage.setItem('aquawatch_theme', currentTheme);
     applyTheme();
-    // ==========================================
-// VATANDAŞ VE BELEDİYE GİRİŞ / KAYIT SİSTEMİ
+};
+
+function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+    });
+
+    const layerToggle = document.querySelector('.leaflet-control-layers-toggle');
+    if (layerToggle) {
+        layerToggle.setAttribute('data-label', t('layer_btn'));
+        layerToggle.setAttribute('title', t('layer_btn'));
+    }
+
+    if (typeof updateAuthUI === 'function') updateAuthUI();
+    if (typeof window.renderMap === 'function') window.renderMap();
+    if (typeof window.filterDirectory === 'function') window.filterDirectory();
+}
+
+window.toggleLanguage = function () {
+    currentLang = currentLang === 'tr' ? 'en' : 'tr';
+    localStorage.setItem('aquawatch_lang', currentLang);
+    applyLanguage();
+};
+
+applyTheme();
+
+// ==========================================
+// 2. AUTHENTICATION & USER STORE
 // ==========================================
 const DEFAULT_MUNICIPALITY_USERS = [
     {
@@ -168,6 +243,15 @@ const DEFAULT_MUNICIPALITY_USERS = [
         fullName: 'KOSKİ Sistem Yöneticisi',
         unit: 'Konya Büyükşehir / KOSKİ',
         email: 'admin@konya.bel.tr',
+        password: '123'
+    },
+    {
+        id: 'muni-staff-1',
+        role: 'municipality',
+        isAdmin: false,
+        fullName: 'Su Kalite Denetim Birimi',
+        unit: 'Selçuklu Şube',
+        email: 'su@konya.bel.tr',
         password: '123'
     }
 ];
@@ -226,13 +310,17 @@ function validateTurkishId(tc) {
 }
 
 window.openAuthModal = function (role = 'citizen') {
-    document.getElementById('authModalBackdrop').classList.add('open');
+    const backdrop = document.getElementById('authModalBackdrop');
+    if (!backdrop) return;
+    backdrop.classList.add('open');
     switchAuthRole(role);
 };
 
 window.closeAuthModal = function () {
-    document.getElementById('authModalBackdrop').classList.remove('open');
-    document.getElementById('authFeedback').textContent = '';
+    const backdrop = document.getElementById('authModalBackdrop');
+    if (backdrop) backdrop.classList.remove('open');
+    const fb = document.getElementById('authFeedback');
+    if (fb) fb.textContent = '';
 };
 
 window.switchAuthRole = function (role) {
@@ -250,7 +338,9 @@ window.switchAuthRole = function (role) {
         muniNote.style.display = 'block';
         document.getElementById('loginForm').style.display = 'flex';
         document.getElementById('citizenRegisterForm').style.display = 'none';
-        hint.textContent = 'Demo Belediye (Admin): admin@konya.bel.tr / Şifre: 123';
+        hint.textContent = currentLang === 'tr'
+            ? 'Demo Belediye (Admin): admin@konya.bel.tr / Şifre: 123'
+            : 'Demo Municipality (Admin): admin@konya.bel.tr / Password: 123';
     } else {
         subtabs.style.display = 'flex';
         muniNote.style.display = 'none';
@@ -264,13 +354,19 @@ window.switchCitizenMode = function (mode) {
     document.getElementById('subRegister').classList.toggle('active', mode === 'register');
     document.getElementById('authFeedback').textContent = '';
 
+    const loginForm = document.getElementById('loginForm');
+    const regForm = document.getElementById('citizenRegisterForm');
+    const hint = document.getElementById('demoAccountHint');
+
     if (mode === 'login') {
-        document.getElementById('loginForm').style.display = 'flex';
-        document.getElementById('citizenRegisterForm').style.display = 'none';
-        document.getElementById('demoAccountHint').textContent = 'Demo Vatandaş: vatandas@ornek.com / Şifre: 123';
+        loginForm.style.display = 'flex';
+        regForm.style.display = 'none';
+        hint.textContent = currentLang === 'tr'
+            ? 'Demo Vatandaş: vatandas@ornek.com / Şifre: 123'
+            : 'Demo Citizen: vatandas@ornek.com / Password: 123';
     } else {
-        document.getElementById('loginForm').style.display = 'none';
-        document.getElementById('citizenRegisterForm').style.display = 'flex';
+        loginForm.style.display = 'none';
+        regForm.style.display = 'flex';
     }
 };
 
@@ -283,19 +379,28 @@ window.handleLogin = function (e) {
     if (modalRole === 'municipality') {
         const found = getMunicipalityUsers().find(u => u.email.toLowerCase() === email && u.password === password);
         if (!found) {
-            fb.textContent = 'E-posta veya şifre hatalı.';
+            fb.textContent = t('err_invalid_login');
             fb.className = 'status-feedback error';
             return;
         }
-        currentUser = { role: 'municipality', isAdmin: Boolean(found.isAdmin), displayName: found.fullName, email: found.email };
+        currentUser = {
+            role: 'municipality',
+            isAdmin: Boolean(found.isAdmin),
+            displayName: found.fullName,
+            email: found.email
+        };
     } else {
         const found = getCitizenUsers().find(u => u.email.toLowerCase() === email && u.password === password);
         if (!found) {
-            fb.textContent = 'E-posta veya şifre hatalı.';
+            fb.textContent = t('err_invalid_login');
             fb.className = 'status-feedback error';
             return;
         }
-        currentUser = { role: 'citizen', displayName: `${found.firstName} ${found.lastName}`, email: found.email };
+        currentUser = {
+            role: 'citizen',
+            displayName: `${found.firstName} ${found.lastName}`,
+            email: found.email
+        };
     }
 
     localStorage.setItem('aquawatch_current_user', JSON.stringify(currentUser));
@@ -316,22 +421,36 @@ window.handleCitizenRegister = function (e) {
     const fb = document.getElementById('authFeedback');
 
     if (!validateTurkishId(tcNo)) {
-        fb.textContent = 'Lütfen geçerli 11 haneli T.C. Kimlik Numarası girin.';
+        fb.textContent = t('err_tc_invalid');
         fb.className = 'status-feedback error';
         return;
     }
 
     const citizens = getCitizenUsers();
     if (citizens.some(u => u.email.toLowerCase() === email)) {
-        fb.textContent = 'Bu e-posta adresi zaten kayıtlı.';
+        fb.textContent = t('err_email_exists');
         fb.className = 'status-feedback error';
         return;
     }
 
-    citizens.push({ id: 'cit-' + Date.now(), role: 'citizen', firstName, lastName, tcNo, email, phone, password });
+    const newUser = {
+        id: 'cit-' + Date.now(),
+        role: 'citizen',
+        firstName,
+        lastName,
+        tcNo,
+        email,
+        phone,
+        password
+    };
+    citizens.push(newUser);
     saveCitizenUsers(citizens);
 
-    currentUser = { role: 'citizen', displayName: `${firstName} ${lastName}`, email };
+    currentUser = {
+        role: 'citizen',
+        displayName: `${firstName} ${lastName}`,
+        email
+    };
     localStorage.setItem('aquawatch_current_user', JSON.stringify(currentUser));
     e.target.reset();
     closeAuthModal();
@@ -351,15 +470,24 @@ window.addMunicipalityUserByAdmin = function (e) {
 
     const staff = getMunicipalityUsers();
     if (staff.some(u => u.email.toLowerCase() === email)) {
-        fb.textContent = 'Bu e-posta adresi zaten kayıtlı.';
+        fb.textContent = t('err_email_exists');
         fb.className = 'status-feedback error';
         return;
     }
 
-    staff.push({ id: 'muni-' + Date.now(), role: 'municipality', isAdmin: false, fullName, unit, email, password });
+    staff.push({
+        id: 'muni-' + Date.now(),
+        role: 'municipality',
+        isAdmin: false,
+        fullName,
+        unit,
+        email,
+        password
+    });
     saveMunicipalityUsers(staff);
     e.target.reset();
-    fb.textContent = 'Yeni belediye personeli hesabı oluşturuldu.';
+    fb.textContent = t('ok_muni_added');
+    fb.className = 'status-feedback';
 };
 
 window.logoutUser = function () {
@@ -393,7 +521,9 @@ function updateAuthUI() {
         btnCitizen.style.display = 'none';
         btnMuni.style.display = 'none';
         sessionBox.style.display = 'inline-flex';
-        const roleTag = currentUser.role === 'municipality' ? 'Belediye' : 'Vatandaş';
+        const roleTag = currentUser.role === 'municipality'
+            ? (currentLang === 'tr' ? 'Belediye' : 'Municipality')
+            : (currentLang === 'tr' ? 'Vatandaş' : 'Citizen');
         sessionLabel.textContent = `${currentUser.displayName} (${roleTag})`;
 
         const isMuni = currentUser.role === 'municipality';
@@ -403,45 +533,8 @@ function updateAuthUI() {
     }
 }
 
-window.handleProtectedForm = function (formId) {
-    if (!currentUser) {
-        openAuthModal('citizen');
-        return;
-    }
-    toggleForm(formId);
-};
-};
-
-function applyLanguage() {
-    document.documentElement.lang = currentLang;
-    const langBtn = document.getElementById('langToggleBtn');
-    if (langBtn) langBtn.textContent = currentLang.toUpperCase();
-
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        el.textContent = t(key);
-    });
-
-    const layerToggle = document.querySelector('.leaflet-control-layers-toggle');
-    if (layerToggle) {
-        layerToggle.setAttribute('data-label', t('layer_btn'));
-        layerToggle.setAttribute('title', t('layer_btn'));
-    }
-
-    if (typeof window.renderMap === 'function') window.renderMap();
-    if (typeof window.filterDirectory === 'function') window.filterDirectory();
-}
-
-window.toggleLanguage = function () {
-    currentLang = currentLang === 'tr' ? 'en' : 'tr';
-    localStorage.setItem('aquawatch_lang', currentLang);
-    applyLanguage();
-};
-
-applyTheme();
-
 // ==========================================
-// 2. KONYA-WIDE DATASET (PRESERVED STRUCTURE)
+// 3. KONYA-WIDE DATASET
 // ==========================================
 const konyaLocations = [
     { name: "Mevlana Meydanı Sebili", district: "Karatay", lat: 37.8714, lng: 32.5052, cat: "Potable", st: "Active", app: true },
@@ -532,34 +625,34 @@ let waterSources = konyaLocations.map((loc, idx) => ({
 }));
 
 // ==========================================
-// 3. INTERACTIVE MAP VIEW (index.html)
+// 4. INTERACTIVE MAP VIEW (index.html)
 // ==========================================
 if (document.getElementById('map')) {
     const map = L.map('map', { zoomControl: true }).setView([38.05, 32.65], 8);
 
-   const cleanPositronLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    // Fixed Basemap Layers (Single L.TileLayer instances so Leaflet radio switcher works reliably)
+    const cleanPositronLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
         subdomains: 'abcd',
         maxZoom: 19
     }).addTo(map);
 
-    const osmStandard = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+    const osmStandardLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
     });
 
-    const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    const esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 19
     });
 
-    const layerControl = L.control.layers({
-        "Map (Positron)": cleanPositronLayer,
-        "Street Map (OSM)": osmStandard,
-        "Satellite Imagery": esriSatellite
+    L.control.layers({
+        "Sade Harita (Positron)": cleanPositronLayer,
+        "Sokak Haritası (OSM)": osmStandardLayer,
+        "Uydu Görüntüsü": esriSatelliteLayer
     }, null, { position: 'topright' }).addTo(map);
 
-    // Marker Clustering to prevent overlap in dense areas (e.g., Konya center)
     const markersCluster = L.markerClusterGroup({
         maxClusterRadius: 42,
         spiderfyOnMaxZoom: true,
@@ -567,7 +660,6 @@ if (document.getElementById('map')) {
     }).addTo(map);
 
     const analysisLayer = L.layerGroup().addTo(map);
-
     let interactionMode = null;
 
     function getMarkerIcon(src) {
@@ -620,6 +712,7 @@ if (document.getElementById('map')) {
         const showUtility = document.getElementById('chkUtility').checked;
         const showMaint = document.getElementById('chkMaintenance').checked;
         const showPending = document.getElementById('chkPending').checked;
+        const isMuni = currentUser && currentUser.role === 'municipality';
 
         let potableCount = 0;
         let utilityCount = 0;
@@ -643,8 +736,6 @@ if (document.getElementById('map')) {
                 reportSelect.appendChild(opt);
             }
 
-            // Visibility rules
-             const isMuni = currentUser && currentUser.role === 'municipality';
             if (!src.is_approved && (!isMuni || !showPending)) return;
             if (src.is_approved && src.status === 'Maintenance' && !showMaint) return;
             if (src.is_approved && src.status === 'Active' && src.category === 'Potable' && !showPotable) return;
@@ -683,7 +774,7 @@ if (document.getElementById('map')) {
                 : `Total ${totalCount} sources · ${pendingCount} pending review`;
         }
 
-        renderReviewerQueue();
+        renderMunicipalityQueue();
     };
 
     window.zoomToRegion = function (region) {
@@ -698,9 +789,9 @@ if (document.getElementById('map')) {
         if (views[region]) map.setView(views[region][0], views[region][1]);
     };
 
-
-    function renderReviewerQueue() {
+    function renderMunicipalityQueue() {
         const container = document.getElementById('pendingList');
+        if (!container) return;
         const pending = waterSources.filter(s => !s.is_approved);
         if (pending.length === 0) {
             container.innerHTML = `<div class="empty-state">${t('queue_empty')}</div>`;
@@ -718,9 +809,8 @@ if (document.getElementById('map')) {
         `).join('');
     }
 
-    if (!currentUser || currentUser.role !== 'municipality') return;
-
     window.approveSource = function (id) {
+        if (!currentUser || currentUser.role !== 'municipality') return;
         const src = waterSources.find(s => s.id === id);
         if (src) {
             src.is_approved = true;
@@ -733,8 +823,18 @@ if (document.getElementById('map')) {
     };
 
     window.rejectSource = function (id) {
+        if (!currentUser || currentUser.role !== 'municipality') return;
         waterSources = waterSources.filter(s => s.id !== id);
         renderMap();
+    };
+
+    window.handleProtectedForm = function (formId) {
+        if (!currentUser) {
+            setFeedback(t('msg_login_required'), true);
+            openAuthModal('citizen');
+            return;
+        }
+        toggleForm(formId);
     };
 
     window.toggleForm = function (formId) {
@@ -799,24 +899,29 @@ if (document.getElementById('map')) {
 
     window.submitNewSource = function (e) {
         e.preventDefault();
+        if (!currentUser) {
+            openAuthModal('citizen');
+            return;
+        }
         const coords = document.getElementById('newSourceCoords').value.split(',').map(Number);
         if (coords.length !== 2 || isNaN(coords[0])) {
             setFeedback(t('msg_coords_err'), true);
             return;
         }
 
+        const isMuni = currentUser.role === 'municipality';
         waterSources.push({
             id: Date.now(),
             name: document.getElementById('newSourceName').value,
             district: document.getElementById('newSourceDistrict').value,
             category: document.getElementById('newSourceCategory').value,
-            status: 'Pending',
-            is_approved: false,
+            status: isMuni ? 'Active' : 'Pending',
+            is_approved: isMuni,
             lat: coords[0],
             lng: coords[1],
-            ph: null,
-            ntu: null,
-            last_audit: null
+            ph: isMuni ? '7.2' : null,
+            ntu: isMuni ? '0.4' : null,
+            last_audit: isMuni ? '2026-12-11' : null
         });
 
         e.target.reset();
@@ -828,6 +933,10 @@ if (document.getElementById('map')) {
 
     window.submitIssueReport = function (e) {
         e.preventDefault();
+        if (!currentUser) {
+            openAuthModal('citizen');
+            return;
+        }
         const sourceId = Number(document.getElementById('reportSourceSelect').value);
         const src = waterSources.find(s => s.id === sourceId);
         if (src) {
@@ -848,11 +957,12 @@ if (document.getElementById('map')) {
         icon.textContent = collapsed ? '▴' : '▾';
     };
 
+    updateAuthUI();
     applyLanguage();
 }
 
 // ==========================================
-// 4. DIRECTORY VIEW (su_kaynaklari.html)
+// 5. DIRECTORY VIEW (su_kaynaklari.html)
 // ==========================================
 if (document.getElementById('directoryTableBody')) {
     window.filterDirectory = function () {
@@ -892,6 +1002,6 @@ if (document.getElementById('directoryTableBody')) {
             `;
         }).join('');
     };
-    updateAuthUI();
+
     applyLanguage();
 }

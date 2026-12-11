@@ -30,13 +30,13 @@
     <div class="header-controls">
         <nav class="segmented-control" aria-label="Sayfa ve giriş menüsü">
             <a href="su_kaynaklari.html" class="seg-btn" data-i18n="nav_inventory">Envanter</a>
-            <button type="button" id="btnOpenCitizenAuth" class="seg-btn" onclick="openAuthModal('citizen')">Vatandaş Girişi</button>
-            <button type="button" id="btnOpenMunicipalityAuth" class="seg-btn" onclick="openAuthModal('municipality')">Belediye Girişi</button>
+            <button type="button" id="btnOpenCitizenAuth" class="seg-btn" onclick="openAuthModal('citizen')" data-i18n="nav_citizen_login">Vatandaş Girişi</button>
+            <button type="button" id="btnOpenMunicipalityAuth" class="seg-btn" onclick="openAuthModal('municipality')" data-i18n="nav_muni_login">Belediye Girişi</button>
         </nav>
 
         <div id="userSessionBox" class="auth-status-pill" style="display:none;">
             <span id="userSessionLabel"></span>
-            <button type="button" class="seg-btn" style="min-height:28px;padding:0 8px;" onclick="logoutUser()">Çıkış</button>
+            <button type="button" class="seg-btn" style="min-height:28px;padding:0 8px;" onclick="logoutUser()" data-i18n="btn_logout">Çıkış</button>
         </div>
 
         <button type="button" id="langToggleBtn" class="icon-toggle-btn" onclick="toggleLanguage()" aria-label="Dil değiştir">TR</button>
@@ -185,32 +185,32 @@
             </form>
         </section>
 
-        <!-- 4. Belediye Paneli -->
+        <!-- 4. Belediye Paneli (Yalnızca Belediye Girişi Yapıldığında Görünür) -->
         <section class="panel-section" id="municipalityPanel" style="display:none;">
-            <h2 class="section-heading">Belediye Onay Kuyruğu</h2>
+            <h2 class="section-heading" data-i18n="sec_muni_queue">Belediye Onay Kuyruğu</h2>
             <div id="pendingList" class="queue-list"></div>
 
-            <!-- Sadece Admin Girerse Görünecek Kullanıcı Ekleme Kutusu -->
+            <!-- Admin Yetkisiyle Yeni Belediye Personeli Ekleme -->
             <div id="adminStaffSection" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);display:none;">
-                <h3 class="section-heading">Belediye Kullanıcısı Ekle (Admin)</h3>
+                <h3 class="section-heading" data-i18n="sec_add_muni_user">Belediye Kullanıcısı Tanımla (Admin)</h3>
                 <form class="auth-form" onsubmit="addMunicipalityUserByAdmin(event)">
                     <div>
-                        <label for="muniStaffName" class="field-label">Ad Soyad</label>
+                        <label for="muniStaffName" class="field-label" data-i18n="lbl_fullname">Ad Soyad</label>
                         <input type="text" id="muniStaffName" class="control-input" required />
                     </div>
                     <div>
-                        <label for="muniStaffUnit" class="field-label">Birim / İlçe</label>
+                        <label for="muniStaffUnit" class="field-label" data-i18n="lbl_unit">Birim / İlçe</label>
                         <input type="text" id="muniStaffUnit" class="control-input" placeholder="KOSKİ Su Kalite" required />
                     </div>
                     <div>
-                        <label for="muniStaffEmail" class="field-label">E-posta</label>
+                        <label for="muniStaffEmail" class="field-label" data-i18n="lbl_email">E-posta</label>
                         <input type="email" id="muniStaffEmail" class="control-input" required />
                     </div>
                     <div>
-                        <label for="muniStaffPass" class="field-label">Şifre</label>
+                        <label for="muniStaffPass" class="field-label" data-i18n="lbl_password">Şifre</label>
                         <input type="password" id="muniStaffPass" class="control-input" required />
                     </div>
-                    <button type="submit" class="btn-secondary">Belediye Hesabı Oluştur</button>
+                    <button type="submit" class="btn-secondary" data-i18n="btn_create_muni_user">Belediye Hesabı Oluştur</button>
                 </form>
                 <p id="adminStaffFeedback" class="status-feedback"></p>
             </div>
@@ -222,77 +222,78 @@
     </main>
 </div>
 
-<!-- Giriş / Kayıt Açılır Penceresi -->
-<div id="authModalBackdrop" class="modal-backdrop">
+<!-- Giriş / Kayıt Modalı -->
+<div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="auth-modal">
         <div class="modal-header">
-            <h2 class="modal-title">Sistem Girişi</h2>
-            <button type="button" class="modal-close" onclick="closeAuthModal()">×</button>
+            <h2 id="authModalTitle" class="modal-title" data-i18n="modal_auth_title">Sistem Girişi</h2>
+            <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Kapat">×</button>
         </div>
 
-        <!-- Vatandaş / Belediye Sekmesi -->
+        <!-- Rol Seçimi: Vatandaş veya Belediye -->
         <div class="auth-tabs">
-            <button type="button" id="tabCitizen" class="auth-tab active" onclick="switchAuthRole('citizen')">Vatandaş</button>
-            <button type="button" id="tabMunicipality" class="auth-tab" onclick="switchAuthRole('municipality')">Belediye</button>
+            <button type="button" id="tabCitizen" class="auth-tab active" onclick="switchAuthRole('citizen')" data-i18n="role_citizen">Vatandaş</button>
+            <button type="button" id="tabMunicipality" class="auth-tab" onclick="switchAuthRole('municipality')" data-i18n="role_municipality">Belediye</button>
         </div>
 
-        <!-- Vatandaş Giriş / Kayıt Alt Sekmesi (Belediyede gizlenir) -->
+        <!-- Vatandaş Alt Sekmeleri (Giriş Yap / Kayıt Ol) - Belediye seçilince gizlenir -->
         <div id="citizenSubtabs" class="auth-subtabs">
-            <button type="button" id="subLogin" class="auth-subtab active" onclick="switchCitizenMode('login')">Giriş Yap</button>
-            <button type="button" id="subRegister" class="auth-subtab" onclick="switchCitizenMode('register')">Kayıt Ol</button>
+            <button type="button" id="subLogin" class="auth-subtab active" onclick="switchCitizenMode('login')" data-i18n="tab_login">Giriş Yap</button>
+            <button type="button" id="subRegister" class="auth-subtab" onclick="switchCitizenMode('register')" data-i18n="tab_register">Kayıt Ol</button>
         </div>
 
-        <!-- Belediye Uyarı Notu -->
-        <div id="municipalityOnlyNote" class="auth-note" style="display:none;">
-            Belediye için kayıt ekranı yoktur. Sadece Admin tarafından tanımlanan kullanıcılar giriş yapabilir.
+        <!-- Belediye Bilgilendirme Notu (Kayıt ekranı yoktur) -->
+        <div id="municipalityOnlyNote" class="auth-note" style="display:none;" data-i18n="muni_admin_only_note">
+            Belediye personeli için dış kayıt kapalıdır. Yalnızca sistem yöneticisi (Admin) tarafından tanımlanan e-posta ve şifre ile giriş yapılabilir.
         </div>
 
-        <!-- Ortak Giriş Formu (Sadece E-posta + Şifre) -->
+        <!-- Ortak Giriş Formu (E-posta + Şifre) -->
         <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
             <div>
-                <label for="loginEmail" class="field-label">E-posta</label>
+                <label for="loginEmail" class="field-label" data-i18n="lbl_email">E-posta</label>
                 <input type="email" id="loginEmail" class="control-input" required />
             </div>
             <div>
-                <label for="loginPassword" class="field-label">Şifre</label>
+                <label for="loginPassword" class="field-label" data-i18n="lbl_password">Şifre</label>
                 <input type="password" id="loginPassword" class="control-input" required />
             </div>
-            <button type="submit" class="btn-primary">Giriş Yap</button>
+            <button type="submit" class="btn-primary" data-i18n="btn_login">Giriş Yap</button>
             <p id="demoAccountHint" class="demo-hint"></p>
         </form>
 
-        <!-- Vatandaş Kayıt Formu (İsim, Soyisim, TC, E-posta, Tel No, Şifre) -->
+        <!-- Vatandaş Kayıt Formu (İsim, Soyisim, T.C. Kimlik No, E-posta, Tel No, Şifre) -->
         <form id="citizenRegisterForm" class="auth-form" style="display:none;" onsubmit="handleCitizenRegister(event)">
             <div>
-                <label for="regFirstName" class="field-label">İsim</label>
+                <label for="regFirstName" class="field-label" data-i18n="lbl_first_name">İsim</label>
                 <input type="text" id="regFirstName" class="control-input" required />
             </div>
             <div>
-                <label for="regLastName" class="field-label">Soyisim</label>
+                <label for="regLastName" class="field-label" data-i18n="lbl_last_name">Soyisim</label>
                 <input type="text" id="regLastName" class="control-input" required />
             </div>
             <div>
-                <label for="regTcNo" class="field-label">T.C. Kimlik No</label>
-                <input type="text" id="regTcNo" class="control-input" maxlength="11" pattern="[1-9][0-9]{10}" placeholder="11 haneli T.C. Kimlik No" required />
+                <label for="regTcNo" class="field-label" data-i18n="lbl_tc">T.C. Kimlik No</label>
+                <input type="text" id="regTcNo" class="control-input tabular" maxlength="11" pattern="[1-9][0-9]{10}" inputmode="numeric" placeholder="11 haneli T.C. Kimlik No" required />
             </div>
             <div>
-                <label for="regEmail" class="field-label">E-posta</label>
+                <label for="regEmail" class="field-label" data-i18n="lbl_email">E-posta</label>
                 <input type="email" id="regEmail" class="control-input" required />
             </div>
             <div>
-                <label for="regPhone" class="field-label">Telefon Numarası</label>
-                <input type="tel" id="regPhone" class="control-input" placeholder="05XX XXX XX XX" required />
+                <label for="regPhone" class="field-label" data-i18n="lbl_phone">Telefon Numarası</label>
+                <input type="tel" id="regPhone" class="control-input tabular" placeholder="05XX XXX XX XX" required />
             </div>
             <div>
-                <label for="regPassword" class="field-label">Şifre</label>
+                <label for="regPassword" class="field-label" data-i18n="lbl_password">Şifre</label>
                 <input type="password" id="regPassword" class="control-input" minlength="6" required />
             </div>
-            <button type="submit" class="btn-primary">Kayıt Ol</button>
+            <button type="submit" class="btn-primary" data-i18n="btn_register">Kayıt Ol</button>
         </form>
 
-        <p id="authFeedback" class="status-feedback"></p>
+        <p id="authFeedback" class="status-feedback" role="alert"></p>
     </div>
 </div>
-<script src="app.js?v=3"></script>
+
+<script src="app.js"></script>
 </body>
 </html>
