@@ -28,11 +28,16 @@
     </a>
 
     <div class="header-controls">
-        <nav class="segmented-control" aria-label="Görünüm ve rol seçimi">
+        <nav class="segmented-control" aria-label="Sayfa ve giriş menüsü">
             <a href="su_kaynaklari.html" class="seg-btn" data-i18n="nav_inventory">Envanter</a>
-            <button type="button" id="btnCitizenMode" class="seg-btn active" onclick="setRole('Citizen')" data-i18n="nav_citizen">Vatandaş</button>
-            <button type="button" id="btnReviewerMode" class="seg-btn" onclick="setRole('DataReviewer')" data-i18n="nav_reviewer">Denetleyici</button>
+            <button type="button" id="btnOpenCitizenAuth" class="seg-btn" onclick="openAuthModal('citizen')">Vatandaş Girişi</button>
+            <button type="button" id="btnOpenMunicipalityAuth" class="seg-btn" onclick="openAuthModal('municipality')">Belediye Girişi</button>
         </nav>
+
+        <div id="userSessionBox" class="auth-status-pill" style="display:none;">
+            <span id="userSessionLabel"></span>
+            <button type="button" class="seg-btn" style="min-height:28px;padding:0 8px;" onclick="logoutUser()">Çıkış</button>
+        </div>
 
         <button type="button" id="langToggleBtn" class="icon-toggle-btn" onclick="toggleLanguage()" aria-label="Dil değiştir">TR</button>
         <button type="button" id="themeToggleBtn" class="icon-toggle-btn" onclick="toggleTheme()" aria-label="Tema değiştir">
@@ -122,10 +127,10 @@
                     En Yakın İçilebilir Suyu Bul
                 </button>
                 <div class="secondary-row">
-                    <button type="button" class="btn-secondary" onclick="toggleForm('suggestForm')" data-i18n="btn_suggest">
+                    <button type="button" class="btn-secondary" onclick="handleProtectedForm('suggestForm')" data-i18n="btn_suggest">
                         Kaynak Öner
                     </button>
-                    <button type="button" class="btn-secondary" onclick="toggleForm('reportForm')" data-i18n="btn_report">
+                    <button type="button" class="btn-secondary" onclick="handleProtectedForm('reportForm')" data-i18n="btn_report">
                         Sorun Bildir
                     </button>
                 </div>
@@ -180,10 +185,35 @@
             </form>
         </section>
 
-        <!-- 4. Gözden Geçirme Kuyruğu (Yalnızca Denetleyici Rolünde) -->
-        <section class="panel-section" id="reviewerPanel" style="display:none;">
-            <h2 class="section-heading" data-i18n="sec_queue">Gözden Geçirme Kuyruğu</h2>
+        <!-- 4. Belediye Paneli -->
+        <section class="panel-section" id="municipalityPanel" style="display:none;">
+            <h2 class="section-heading">Belediye Onay Kuyruğu</h2>
             <div id="pendingList" class="queue-list"></div>
+
+            <!-- Sadece Admin Girerse Görünecek Kullanıcı Ekleme Kutusu -->
+            <div id="adminStaffSection" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);display:none;">
+                <h3 class="section-heading">Belediye Kullanıcısı Ekle (Admin)</h3>
+                <form class="auth-form" onsubmit="addMunicipalityUserByAdmin(event)">
+                    <div>
+                        <label for="muniStaffName" class="field-label">Ad Soyad</label>
+                        <input type="text" id="muniStaffName" class="control-input" required />
+                    </div>
+                    <div>
+                        <label for="muniStaffUnit" class="field-label">Birim / İlçe</label>
+                        <input type="text" id="muniStaffUnit" class="control-input" placeholder="KOSKİ Su Kalite" required />
+                    </div>
+                    <div>
+                        <label for="muniStaffEmail" class="field-label">E-posta</label>
+                        <input type="email" id="muniStaffEmail" class="control-input" required />
+                    </div>
+                    <div>
+                        <label for="muniStaffPass" class="field-label">Şifre</label>
+                        <input type="password" id="muniStaffPass" class="control-input" required />
+                    </div>
+                    <button type="submit" class="btn-secondary">Belediye Hesabı Oluştur</button>
+                </form>
+                <p id="adminStaffFeedback" class="status-feedback"></p>
+            </div>
         </section>
     </aside>
 
@@ -192,6 +222,77 @@
     </main>
 </div>
 
+<!-- Giriş / Kayıt Açılır Penceresi -->
+<div id="authModalBackdrop" class="modal-backdrop">
+    <div class="auth-modal">
+        <div class="modal-header">
+            <h2 class="modal-title">Sistem Girişi</h2>
+            <button type="button" class="modal-close" onclick="closeAuthModal()">×</button>
+        </div>
+
+        <!-- Vatandaş / Belediye Sekmesi -->
+        <div class="auth-tabs">
+            <button type="button" id="tabCitizen" class="auth-tab active" onclick="switchAuthRole('citizen')">Vatandaş</button>
+            <button type="button" id="tabMunicipality" class="auth-tab" onclick="switchAuthRole('municipality')">Belediye</button>
+        </div>
+
+        <!-- Vatandaş Giriş / Kayıt Alt Sekmesi (Belediyede gizlenir) -->
+        <div id="citizenSubtabs" class="auth-subtabs">
+            <button type="button" id="subLogin" class="auth-subtab active" onclick="switchCitizenMode('login')">Giriş Yap</button>
+            <button type="button" id="subRegister" class="auth-subtab" onclick="switchCitizenMode('register')">Kayıt Ol</button>
+        </div>
+
+        <!-- Belediye Uyarı Notu -->
+        <div id="municipalityOnlyNote" class="auth-note" style="display:none;">
+            Belediye için kayıt ekranı yoktur. Sadece Admin tarafından tanımlanan kullanıcılar giriş yapabilir.
+        </div>
+
+        <!-- Ortak Giriş Formu (Sadece E-posta + Şifre) -->
+        <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+            <div>
+                <label for="loginEmail" class="field-label">E-posta</label>
+                <input type="email" id="loginEmail" class="control-input" required />
+            </div>
+            <div>
+                <label for="loginPassword" class="field-label">Şifre</label>
+                <input type="password" id="loginPassword" class="control-input" required />
+            </div>
+            <button type="submit" class="btn-primary">Giriş Yap</button>
+            <p id="demoAccountHint" class="demo-hint"></p>
+        </form>
+
+        <!-- Vatandaş Kayıt Formu (İsim, Soyisim, TC, E-posta, Tel No, Şifre) -->
+        <form id="citizenRegisterForm" class="auth-form" style="display:none;" onsubmit="handleCitizenRegister(event)">
+            <div>
+                <label for="regFirstName" class="field-label">İsim</label>
+                <input type="text" id="regFirstName" class="control-input" required />
+            </div>
+            <div>
+                <label for="regLastName" class="field-label">Soyisim</label>
+                <input type="text" id="regLastName" class="control-input" required />
+            </div>
+            <div>
+                <label for="regTcNo" class="field-label">T.C. Kimlik No</label>
+                <input type="text" id="regTcNo" class="control-input" maxlength="11" pattern="[1-9][0-9]{10}" placeholder="11 haneli T.C. Kimlik No" required />
+            </div>
+            <div>
+                <label for="regEmail" class="field-label">E-posta</label>
+                <input type="email" id="regEmail" class="control-input" required />
+            </div>
+            <div>
+                <label for="regPhone" class="field-label">Telefon Numarası</label>
+                <input type="tel" id="regPhone" class="control-input" placeholder="05XX XXX XX XX" required />
+            </div>
+            <div>
+                <label for="regPassword" class="field-label">Şifre</label>
+                <input type="password" id="regPassword" class="control-input" minlength="6" required />
+            </div>
+            <button type="submit" class="btn-primary">Kayıt Ol</button>
+        </form>
+
+        <p id="authFeedback" class="status-feedback"></p>
+    </div>
+</div>
 <script src="app.js?v=3"></script>
 </body>
 </html>

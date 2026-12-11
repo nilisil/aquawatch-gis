@@ -157,6 +157,259 @@ window.toggleTheme = function () {
     currentTheme = currentTheme === 'light' ? 'dark' : 'light';
     localStorage.setItem('aquawatch_theme', currentTheme);
     applyTheme();
+    // ==========================================
+// VATANDAŞ VE BELEDİYE GİRİŞ / KAYIT SİSTEMİ
+// ==========================================
+const DEFAULT_MUNICIPALITY_USERS = [
+    {
+        id: 'muni-admin-1',
+        role: 'municipality',
+        isAdmin: true,
+        fullName: 'KOSKİ Sistem Yöneticisi',
+        unit: 'Konya Büyükşehir / KOSKİ',
+        email: 'admin@konya.bel.tr',
+        password: '123'
+    }
+];
+
+const DEFAULT_CITIZEN_USERS = [
+    {
+        id: 'cit-1',
+        role: 'citizen',
+        firstName: 'Ahmet',
+        lastName: 'Yılmaz',
+        tcNo: '10000000146',
+        email: 'vatandas@ornek.com',
+        phone: '0532 000 00 00',
+        password: '123'
+    }
+];
+
+function getMunicipalityUsers() {
+    const stored = localStorage.getItem('aquawatch_muni_users');
+    if (!stored) {
+        localStorage.setItem('aquawatch_muni_users', JSON.stringify(DEFAULT_MUNICIPALITY_USERS));
+        return [...DEFAULT_MUNICIPALITY_USERS];
+    }
+    return JSON.parse(stored);
+}
+
+function saveMunicipalityUsers(list) {
+    localStorage.setItem('aquawatch_muni_users', JSON.stringify(list));
+}
+
+function getCitizenUsers() {
+    const stored = localStorage.getItem('aquawatch_citizen_users');
+    if (!stored) {
+        localStorage.setItem('aquawatch_citizen_users', JSON.stringify(DEFAULT_CITIZEN_USERS));
+        return [...DEFAULT_CITIZEN_USERS];
+    }
+    return JSON.parse(stored);
+}
+
+function saveCitizenUsers(list) {
+    localStorage.setItem('aquawatch_citizen_users', JSON.stringify(list));
+}
+
+let currentUser = JSON.parse(localStorage.getItem('aquawatch_current_user') || 'null');
+let modalRole = 'citizen';
+let citizenSubMode = 'login';
+
+function validateTurkishId(tc) {
+    if (!/^[1-9][0-9]{10}$/.test(tc)) return false;
+    const d = tc.split('').map(Number);
+    const oddSum = d[0] + d[2] + d[4] + d[6] + d[8];
+    const evenSum = d[1] + d[3] + d[5] + d[7];
+    const d10 = ((oddSum * 7) - evenSum) % 10;
+    const d11 = (d.slice(0, 10).reduce((a, b) => a + b, 0)) % 10;
+    return d[9] === (d10 < 0 ? d10 + 10 : d10) && d[10] === d11;
+}
+
+window.openAuthModal = function (role = 'citizen') {
+    document.getElementById('authModalBackdrop').classList.add('open');
+    switchAuthRole(role);
+};
+
+window.closeAuthModal = function () {
+    document.getElementById('authModalBackdrop').classList.remove('open');
+    document.getElementById('authFeedback').textContent = '';
+};
+
+window.switchAuthRole = function (role) {
+    modalRole = role;
+    document.getElementById('tabCitizen').classList.toggle('active', role === 'citizen');
+    document.getElementById('tabMunicipality').classList.toggle('active', role === 'municipality');
+
+    const subtabs = document.getElementById('citizenSubtabs');
+    const muniNote = document.getElementById('municipalityOnlyNote');
+    const hint = document.getElementById('demoAccountHint');
+    document.getElementById('authFeedback').textContent = '';
+
+    if (role === 'municipality') {
+        subtabs.style.display = 'none';
+        muniNote.style.display = 'block';
+        document.getElementById('loginForm').style.display = 'flex';
+        document.getElementById('citizenRegisterForm').style.display = 'none';
+        hint.textContent = 'Demo Belediye (Admin): admin@konya.bel.tr / Şifre: 123';
+    } else {
+        subtabs.style.display = 'flex';
+        muniNote.style.display = 'none';
+        switchCitizenMode(citizenSubMode);
+    }
+};
+
+window.switchCitizenMode = function (mode) {
+    citizenSubMode = mode;
+    document.getElementById('subLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('subRegister').classList.toggle('active', mode === 'register');
+    document.getElementById('authFeedback').textContent = '';
+
+    if (mode === 'login') {
+        document.getElementById('loginForm').style.display = 'flex';
+        document.getElementById('citizenRegisterForm').style.display = 'none';
+        document.getElementById('demoAccountHint').textContent = 'Demo Vatandaş: vatandas@ornek.com / Şifre: 123';
+    } else {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('citizenRegisterForm').style.display = 'flex';
+    }
+};
+
+window.handleLogin = function (e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPassword').value;
+    const fb = document.getElementById('authFeedback');
+
+    if (modalRole === 'municipality') {
+        const found = getMunicipalityUsers().find(u => u.email.toLowerCase() === email && u.password === password);
+        if (!found) {
+            fb.textContent = 'E-posta veya şifre hatalı.';
+            fb.className = 'status-feedback error';
+            return;
+        }
+        currentUser = { role: 'municipality', isAdmin: Boolean(found.isAdmin), displayName: found.fullName, email: found.email };
+    } else {
+        const found = getCitizenUsers().find(u => u.email.toLowerCase() === email && u.password === password);
+        if (!found) {
+            fb.textContent = 'E-posta veya şifre hatalı.';
+            fb.className = 'status-feedback error';
+            return;
+        }
+        currentUser = { role: 'citizen', displayName: `${found.firstName} ${found.lastName}`, email: found.email };
+    }
+
+    localStorage.setItem('aquawatch_current_user', JSON.stringify(currentUser));
+    e.target.reset();
+    closeAuthModal();
+    updateAuthUI();
+    if (typeof window.renderMap === 'function') window.renderMap();
+};
+
+window.handleCitizenRegister = function (e) {
+    e.preventDefault();
+    const firstName = document.getElementById('regFirstName').value.trim();
+    const lastName = document.getElementById('regLastName').value.trim();
+    const tcNo = document.getElementById('regTcNo').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const phone = document.getElementById('regPhone').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const fb = document.getElementById('authFeedback');
+
+    if (!validateTurkishId(tcNo)) {
+        fb.textContent = 'Lütfen geçerli 11 haneli T.C. Kimlik Numarası girin.';
+        fb.className = 'status-feedback error';
+        return;
+    }
+
+    const citizens = getCitizenUsers();
+    if (citizens.some(u => u.email.toLowerCase() === email)) {
+        fb.textContent = 'Bu e-posta adresi zaten kayıtlı.';
+        fb.className = 'status-feedback error';
+        return;
+    }
+
+    citizens.push({ id: 'cit-' + Date.now(), role: 'citizen', firstName, lastName, tcNo, email, phone, password });
+    saveCitizenUsers(citizens);
+
+    currentUser = { role: 'citizen', displayName: `${firstName} ${lastName}`, email };
+    localStorage.setItem('aquawatch_current_user', JSON.stringify(currentUser));
+    e.target.reset();
+    closeAuthModal();
+    updateAuthUI();
+    if (typeof window.renderMap === 'function') window.renderMap();
+};
+
+window.addMunicipalityUserByAdmin = function (e) {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== 'municipality' || !currentUser.isAdmin) return;
+
+    const fullName = document.getElementById('muniStaffName').value.trim();
+    const unit = document.getElementById('muniStaffUnit').value.trim();
+    const email = document.getElementById('muniStaffEmail').value.trim().toLowerCase();
+    const password = document.getElementById('muniStaffPass').value;
+    const fb = document.getElementById('adminStaffFeedback');
+
+    const staff = getMunicipalityUsers();
+    if (staff.some(u => u.email.toLowerCase() === email)) {
+        fb.textContent = 'Bu e-posta adresi zaten kayıtlı.';
+        fb.className = 'status-feedback error';
+        return;
+    }
+
+    staff.push({ id: 'muni-' + Date.now(), role: 'municipality', isAdmin: false, fullName, unit, email, password });
+    saveMunicipalityUsers(staff);
+    e.target.reset();
+    fb.textContent = 'Yeni belediye personeli hesabı oluşturuldu.';
+};
+
+window.logoutUser = function () {
+    currentUser = null;
+    localStorage.removeItem('aquawatch_current_user');
+    document.getElementById('suggestForm')?.classList.remove('visible');
+    document.getElementById('reportForm')?.classList.remove('visible');
+    updateAuthUI();
+    if (typeof window.renderMap === 'function') window.renderMap();
+};
+
+function updateAuthUI() {
+    const btnCitizen = document.getElementById('btnOpenCitizenAuth');
+    const btnMuni = document.getElementById('btnOpenMunicipalityAuth');
+    const sessionBox = document.getElementById('userSessionBox');
+    const sessionLabel = document.getElementById('userSessionLabel');
+    const muniPanel = document.getElementById('municipalityPanel');
+    const adminSection = document.getElementById('adminStaffSection');
+    const pendingRow = document.getElementById('pendingFilterRow');
+
+    if (!btnCitizen || !btnMuni || !sessionBox) return;
+
+    if (!currentUser) {
+        btnCitizen.style.display = 'inline-flex';
+        btnMuni.style.display = 'inline-flex';
+        sessionBox.style.display = 'none';
+        if (muniPanel) muniPanel.style.display = 'none';
+        if (adminSection) adminSection.style.display = 'none';
+        if (pendingRow) pendingRow.style.display = 'none';
+    } else {
+        btnCitizen.style.display = 'none';
+        btnMuni.style.display = 'none';
+        sessionBox.style.display = 'inline-flex';
+        const roleTag = currentUser.role === 'municipality' ? 'Belediye' : 'Vatandaş';
+        sessionLabel.textContent = `${currentUser.displayName} (${roleTag})`;
+
+        const isMuni = currentUser.role === 'municipality';
+        if (muniPanel) muniPanel.style.display = isMuni ? 'block' : 'none';
+        if (pendingRow) pendingRow.style.display = isMuni ? 'grid' : 'none';
+        if (adminSection) adminSection.style.display = (isMuni && currentUser.isAdmin) ? 'block' : 'none';
+    }
+}
+
+window.handleProtectedForm = function (formId) {
+    if (!currentUser) {
+        openAuthModal('citizen');
+        return;
+    }
+    toggleForm(formId);
+};
 };
 
 function applyLanguage() {
@@ -284,20 +537,11 @@ let waterSources = konyaLocations.map((loc, idx) => ({
 if (document.getElementById('map')) {
     const map = L.map('map', { zoomControl: true }).setView([38.05, 32.65], 8);
 
-    // Low-saturation clean basemap: CARTO Positron No-Labels + Light Reference Labels
-    const positronBase = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+   const cleanPositronLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
         subdomains: 'abcd',
         maxZoom: 19
-    });
-
-    const positronLabels = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        pane: 'shadowPane'
-    });
-
-    const cleanBasemapGroup = L.layerGroup([positronBase, positronLabels]).addTo(map);
+    }).addTo(map);
 
     const osmStandard = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
@@ -310,9 +554,9 @@ if (document.getElementById('map')) {
     });
 
     const layerControl = L.control.layers({
-        "Sade Harita (Positron)": cleanBasemapGroup,
-        "Sokak Haritası (OSM)": osmStandard,
-        "Uydu Görüntüsü": esriSatellite
+        "Map (Positron)": cleanPositronLayer,
+        "Street Map (OSM)": osmStandard,
+        "Satellite Imagery": esriSatellite
     }, null, { position: 'topright' }).addTo(map);
 
     // Marker Clustering to prevent overlap in dense areas (e.g., Konya center)
@@ -324,7 +568,6 @@ if (document.getElementById('map')) {
 
     const analysisLayer = L.layerGroup().addTo(map);
 
-    let currentRole = 'Citizen';
     let interactionMode = null;
 
     function getMarkerIcon(src) {
@@ -401,7 +644,8 @@ if (document.getElementById('map')) {
             }
 
             // Visibility rules
-            if (!src.is_approved && (currentRole !== 'DataReviewer' || !showPending)) return;
+             const isMuni = currentUser && currentUser.role === 'municipality';
+            if (!src.is_approved && (!isMuni || !showPending)) return;
             if (src.is_approved && src.status === 'Maintenance' && !showMaint) return;
             if (src.is_approved && src.status === 'Active' && src.category === 'Potable' && !showPotable) return;
             if (src.is_approved && src.status === 'Active' && src.category === 'CleanUtility' && !showUtility) return;
@@ -454,14 +698,6 @@ if (document.getElementById('map')) {
         if (views[region]) map.setView(views[region][0], views[region][1]);
     };
 
-    window.setRole = function (role) {
-        currentRole = role;
-        document.getElementById('btnCitizenMode').classList.toggle('active', role === 'Citizen');
-        document.getElementById('btnReviewerMode').classList.toggle('active', role === 'DataReviewer');
-        document.getElementById('reviewerPanel').style.display = role === 'DataReviewer' ? 'block' : 'none';
-        document.getElementById('pendingFilterRow').style.display = role === 'DataReviewer' ? 'grid' : 'none';
-        renderMap();
-    };
 
     function renderReviewerQueue() {
         const container = document.getElementById('pendingList');
@@ -481,6 +717,8 @@ if (document.getElementById('map')) {
             </div>
         `).join('');
     }
+
+    if (!currentUser || currentUser.role !== 'municipality') return;
 
     window.approveSource = function (id) {
         const src = waterSources.find(s => s.id === id);
@@ -654,6 +892,6 @@ if (document.getElementById('directoryTableBody')) {
             `;
         }).join('');
     };
-
+    updateAuthUI();
     applyLanguage();
 }
