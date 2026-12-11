@@ -1,6 +1,196 @@
-// Comprehensive Konya-Wide Water Sources Dataset (69 Points across 24 Districts)
+// ==========================================
+// 1. I18N DICTIONARY (TR DEFAULT + EN SUPPORT)
+// ==========================================
+const I18N = {
+    tr: {
+        nav_inventory: "Envanter",
+        nav_citizen: "Vatandaş",
+        nav_reviewer: "Denetleyici",
+        nav_map: "Harita",
+        sheet_title: "Katmanlar ve Araçlar",
+        sec_region: "Bölge Seçimi",
+        lbl_region: "Konya Alt Bölgesi",
+        reg_all: "Tüm Konya İli",
+        reg_center: "Konya Merkez (Selçuklu / Meram / Karatay)",
+        reg_north: "Kuzey Ovaları (Cihanbeyli / Kulu / Altınekin)",
+        reg_west: "Batı Göller Bölgesi (Beyşehir / Seydişehir / Akşehir)",
+        reg_south: "Güney Yaylaları (Bozkır / Hadim / Taşkent)",
+        reg_east: "Doğu Havzası (Ereğli / Karapınar / Halkapınar)",
+        sec_legend: "Katmanlar ve Lejant",
+        leg_potable: "İçilebilir Su",
+        leg_utility: "Kullanım Suyu",
+        leg_maintenance: "Bakımda",
+        leg_pending: "Onay Bekliyor",
+        sec_actions: "Eylemler",
+        btn_nearest: "En Yakın İçilebilir Suyu Bul",
+        btn_suggest: "Kaynak Öner",
+        btn_report: "Sorun Bildir",
+        form_suggest_title: "Yeni Su Kaynağı Öner",
+        lbl_src_name: "Kaynak Adı",
+        lbl_district: "İlçe / Mahalle",
+        lbl_category: "Kategori",
+        lbl_coords: "Koordinat (Haritadan seçin)",
+        btn_submit_review: "Onaya Gönder",
+        form_report_title: "Arıza veya Kirlilik Bildir",
+        lbl_select_src: "Su Kaynağı",
+        lbl_issue_type: "Sorun Türü",
+        iss_no_water: "Su Akmıyor",
+        iss_dirty: "Kirli veya Bulanık Su",
+        iss_broken: "Kırık Musluk / Sızıntı",
+        lbl_desc: "Açıklama",
+        btn_send_report: "Bildirimi Gönder",
+        sec_queue: "Gözden Geçirme Kuyruğu",
+        btn_approve: "Onayla",
+        btn_reject: "Reddet",
+        queue_empty: "Onay bekleyen kaynak önerisi bulunmuyor.",
+        msg_pick_suggest: "Önerilen nokta için harita üzerinde bir konuma tıklayın.",
+        msg_pick_nearest: "En yakın içilebilir su kaynağını bulmak için haritada konumunuzu seçin.",
+        msg_coords_ok: "Konum seçildi. Bilgileri doldurup gönderebilirsiniz.",
+        msg_coords_err: "Lütfen önce harita üzerinden bir konum seçin.",
+        msg_suggest_ok: "Öneri kaydedildi. Denetleyici onayından sonra haritada yayınlanacaktır.",
+        msg_report_ok: "Bildirim iletildi. Kaynak durumu bakımda olarak güncellendi.",
+        msg_nearest_res: "En yakın içilebilir su:",
+        pop_district: "İlçe",
+        pop_category: "Kategori",
+        pop_status: "Durum",
+        pop_quality: "Ölçüm",
+        pop_audit: "Son Kontrol",
+        st_active: "Aktif",
+        st_pending: "Onay Bekliyor",
+        layer_btn: "Altlık",
+        layer_clean: "Sade Harita (Positron)",
+        layer_street: "Sokak Haritası (OSM)",
+        layer_sat: "Uydu Görüntüsü",
+        dir_search_lbl: "Kaynak veya İlçe Ara",
+        opt_all_cat: "Tüm Kategoriler",
+        opt_all_st: "Tüm Durumlar",
+        lbl_status: "Durum",
+        th_district: "İlçe",
+        th_quality: "Su Kalitesi (pH / NTU)",
+        th_coords: "Koordinat",
+        th_audit: "Son Denetim",
+        dir_empty: "Eşleşen su kaynağı bulunamadı."
+    },
+    en: {
+        nav_inventory: "Inventory",
+        nav_citizen: "Citizen",
+        nav_reviewer: "Reviewer",
+        nav_map: "Map",
+        sheet_title: "Layers & Tools",
+        sec_region: "Region",
+        lbl_region: "Konya Sub-Region",
+        reg_all: "All Konya Province",
+        reg_center: "Konya Center (Selçuklu / Meram / Karatay)",
+        reg_north: "Northern Plains (Cihanbeyli / Kulu / Altınekin)",
+        reg_west: "Western Lakes (Beyşehir / Seydişehir / Akşehir)",
+        reg_south: "Southern Highlands (Bozkır / Hadim / Taşkent)",
+        reg_east: "Eastern Basin (Ereğli / Karapınar / Halkapınar)",
+        sec_legend: "Layers & Legend",
+        leg_potable: "Potable Water",
+        leg_utility: "Utility Water",
+        leg_maintenance: "Maintenance",
+        leg_pending: "Pending Approval",
+        sec_actions: "Actions",
+        btn_nearest: "Find Nearest Potable Water",
+        btn_suggest: "Suggest Source",
+        btn_report: "Report Issue",
+        form_suggest_title: "Suggest New Water Source",
+        lbl_src_name: "Source Name",
+        lbl_district: "District / Neighborhood",
+        lbl_category: "Category",
+        lbl_coords: "Coordinates (Pick on map)",
+        btn_submit_review: "Submit for Review",
+        form_report_title: "Report Fault or Contamination",
+        lbl_select_src: "Water Source",
+        lbl_issue_type: "Issue Type",
+        iss_no_water: "No Water Flow",
+        iss_dirty: "Turbid or Contaminated Water",
+        iss_broken: "Broken Tap / Leak",
+        lbl_desc: "Description",
+        btn_send_report: "Send Report",
+        sec_queue: "Review Queue",
+        btn_approve: "Approve",
+        btn_reject: "Reject",
+        queue_empty: "No pending source suggestions.",
+        msg_pick_suggest: "Click on the map to set the suggested source location.",
+        msg_pick_nearest: "Click your location on the map to find the nearest potable water.",
+        msg_coords_ok: "Location captured. Complete the form and submit.",
+        msg_coords_err: "Please select a location on the map first.",
+        msg_suggest_ok: "Suggestion recorded. It will appear publicly once approved.",
+        msg_report_ok: "Report submitted. Source status updated to Maintenance.",
+        msg_nearest_res: "Nearest potable water:",
+        pop_district: "District",
+        pop_category: "Category",
+        pop_status: "Status",
+        pop_quality: "Reading",
+        pop_audit: "Last Check",
+        st_active: "Active",
+        st_pending: "Pending Approval",
+        layer_btn: "Basemap",
+        layer_clean: "Clean Map (Positron)",
+        layer_street: "Street Map (OSM)",
+        layer_sat: "Satellite Imagery",
+        dir_search_lbl: "Search Source or District",
+        opt_all_cat: "All Categories",
+        opt_all_st: "All Statuses",
+        lbl_status: "Status",
+        th_district: "District",
+        th_quality: "Water Quality (pH / NTU)",
+        th_coords: "Coordinates",
+        th_audit: "Last Audit",
+        dir_empty: "No matching water sources found."
+    }
+};
+
+let currentLang = localStorage.getItem('aquawatch_lang') || 'tr';
+let currentTheme = localStorage.getItem('aquawatch_theme') || 'light';
+
+function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || key;
+}
+
+function applyTheme() {
+    document.documentElement.setAttribute('data-theme', currentTheme);
+}
+
+window.toggleTheme = function () {
+    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('aquawatch_theme', currentTheme);
+    applyTheme();
+};
+
+function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+    });
+
+    const layerToggle = document.querySelector('.leaflet-control-layers-toggle');
+    if (layerToggle) {
+        layerToggle.setAttribute('data-label', t('layer_btn'));
+        layerToggle.setAttribute('title', t('layer_btn'));
+    }
+
+    if (typeof window.renderMap === 'function') window.renderMap();
+    if (typeof window.filterDirectory === 'function') window.filterDirectory();
+}
+
+window.toggleLanguage = function () {
+    currentLang = currentLang === 'tr' ? 'en' : 'tr';
+    localStorage.setItem('aquawatch_lang', currentLang);
+    applyLanguage();
+};
+
+applyTheme();
+
+// ==========================================
+// 2. KONYA-WIDE DATASET (PRESERVED STRUCTURE)
+// ==========================================
 const konyaLocations = [
-    // Central Districts (Selçuklu, Meram, Karatay)
     { name: "Mevlana Meydanı Sebili", district: "Karatay", lat: 37.8714, lng: 32.5052, cat: "Potable", st: "Active", app: true },
     { name: "Alaaddin Tepesi Park Çeşmesi", district: "Selçuklu", lat: 37.8726, lng: 32.4925, cat: "Potable", st: "Active", app: true },
     { name: "Kültürpark Ana İçme Noktası", district: "Selçuklu", lat: 37.8768, lng: 32.4889, cat: "Potable", st: "Active", app: true },
@@ -16,8 +206,6 @@ const konyaLocations = [
     { name: "Otogar Meydanı Sebili", district: "Selçuklu", lat: 37.9510, lng: 32.5120, cat: "Potable", st: "Active", app: true },
     { name: "Adliye Parkı Çeşmesi", district: "Karatay", lat: 37.8580, lng: 32.5480, cat: "Potable", st: "Active", app: true },
     { name: "Dutlu Kırı Parkı İçme Suyu", district: "Meram", lat: 37.8390, lng: 32.4410, cat: "Potable", st: "Active", app: true },
-
-    // Northern Konya (Kulu, Cihanbeyli, Altınekin, Sarayönü, Kadınhanı, Yunak, Çeltik, Tuzlukçu)
     { name: "Kulu Düden Gölü Park Çeşmesi", district: "Kulu", lat: 39.0910, lng: 33.0780, cat: "Potable", st: "Active", app: true },
     { name: "Kulu Merkez Camii Sebili", district: "Kulu", lat: 39.0945, lng: 33.0815, cat: "Potable", st: "Active", app: true },
     { name: "Kulu Sanayi Kullanım Suyu", district: "Kulu", lat: 39.0750, lng: 33.0650, cat: "CleanUtility", st: "Active", app: true },
@@ -34,8 +222,6 @@ const konyaLocations = [
     { name: "Yunak Turgut Kasabası Çeşmesi", district: "Yunak", lat: 38.6850, lng: 31.8450, cat: "CleanUtility", st: "Active", app: true },
     { name: "Çeltik İlçe Meydanı Çeşmesi", district: "Çeltik", lat: 39.0280, lng: 31.7920, cat: "Potable", st: "Active", app: true },
     { name: "Tuzlukçu Belediye Parkı Su Noktası", district: "Tuzlukçu", lat: 38.4760, lng: 31.6280, cat: "Potable", st: "Active", app: true },
-
-    // Western Konya (Beyşehir, Seydişehir, Akşehir, Ilgın, Doğanhisar, Hüyük, Derebucak)
     { name: "Beyşehir Göl Kenarı Sebili", district: "Beyşehir", lat: 37.6780, lng: 31.7210, cat: "Potable", st: "Active", app: true },
     { name: "Beyşehir Eşrefoğlu Meydan Çeşmesi", district: "Beyşehir", lat: 37.6835, lng: 31.7185, cat: "Potable", st: "Active", app: true },
     { name: "Beyşehir Karaburun Kullanım Suyu", district: "Beyşehir", lat: 37.7520, lng: 31.6450, cat: "CleanUtility", st: "Active", app: true },
@@ -50,8 +236,6 @@ const konyaLocations = [
     { name: "Doğanhisar Merkez Park Çeşmesi", district: "Doğanhisar", lat: 38.1460, lng: 31.6760, cat: "Potable", st: "Active", app: true },
     { name: "Hüyük Göl Kıyısı Kullanım Suyu", district: "Hüyük", lat: 37.9480, lng: 31.5960, cat: "CleanUtility", st: "Active", app: true },
     { name: "Derebucak Çamlık Mesire Çeşmesi", district: "Derebucak", lat: 37.3920, lng: 31.5080, cat: "Potable", st: "Active", app: true },
-
-    // Southern Konya (Çumra, Bozkır, Hadim, Taşkent, Güneysınır, Ahırlı, Yalıhüyük)
     { name: "Çumra Merkez Park Sebili", district: "Çumra", lat: 37.5730, lng: 32.7740, cat: "Potable", st: "Active", app: true },
     { name: "Çumra Çatalhöyük Ziyaretçi Çeşmesi", district: "Çumra", lat: 37.6670, lng: 32.8280, cat: "Potable", st: "Active", app: true },
     { name: "Çumra Sulama Kanalı Yanı Kullanım Suyu", district: "Çumra", lat: 37.5650, lng: 32.7900, cat: "CleanUtility", st: "Active", app: true },
@@ -63,8 +247,6 @@ const konyaLocations = [
     { name: "Güneysınır Merkez Park Su Noktası", district: "Güneysınır", lat: 37.2650, lng: 32.7240, cat: "CleanUtility", st: "Active", app: true },
     { name: "Ahırlı Merkez Çeşmesi", district: "Ahırlı", lat: 37.2390, lng: 32.1210, cat: "Potable", st: "Active", app: true },
     { name: "Yalıhüyük Suğla Gölü Park Çeşmesi", district: "Yalıhüyük", lat: 37.3010, lng: 32.0850, cat: "CleanUtility", st: "Active", app: true },
-
-    // Eastern Konya (Ereğli, Karapınar, Emirgazi, Halkapınar)
     { name: "Ereğli Atatürk Parkı Su Noktası", district: "Ereğli", lat: 37.5120, lng: 34.0480, cat: "CleanUtility", st: "Active", app: true },
     { name: "Ereğli Ulu Camii Meydan Sebili", district: "Ereğli", lat: 37.5145, lng: 34.0510, cat: "Potable", st: "Active", app: true },
     { name: "Ereğli İvriz Kaya Anıtı Kaynak Suyu", district: "Ereğli", lat: 37.4090, lng: 34.1720, cat: "Potable", st: "Active", app: true },
@@ -74,8 +256,7 @@ const konyaLocations = [
     { name: "Karapınar Tarım Kullanım Suyu", district: "Karapınar", lat: 37.7240, lng: 33.5680, cat: "CleanUtility", st: "Active", app: true },
     { name: "Emirgazi Meydan Çeşmesi", district: "Emirgazi", lat: 37.9020, lng: 33.8380, cat: "Potable", st: "Active", app: true },
     { name: "Halkapınar Zanapa Kaynak Çeşmesi", district: "Halkapınar", lat: 37.4320, lng: 34.1880, cat: "Potable", st: "Active", app: true },
-
-    // Pending Citizen Suggestions Across Konya (Hidden until Reviewer approves)
+    // Pending Citizen Suggestions
     { name: "Aydınlıkevler Parkı Yeni Çeşme Önerisi", district: "Selçuklu", lat: 37.8950, lng: 32.4980, cat: "Potable", st: "Pending", app: false },
     { name: "Havzan Mahallesi Sokak Çeşmesi", district: "Meram", lat: 37.8610, lng: 32.4720, cat: "CleanUtility", st: "Pending", app: false },
     { name: "Kulu Yeni Mahalle Park Önerisi", district: "Kulu", lat: 39.0880, lng: 33.0910, cat: "Potable", st: "Pending", app: false },
@@ -94,123 +275,169 @@ let waterSources = konyaLocations.map((loc, idx) => ({
     lng: loc.lng,
     ph: loc.app ? (7.0 + ((idx % 9) * 0.1)).toFixed(1) : null,
     ntu: loc.app ? (loc.cat === "Potable" ? (0.3 + (idx % 5) * 0.1).toFixed(1) : (1.5 + (idx % 4) * 0.3).toFixed(1)) : null,
-    last_audit: loc.app ? `2026-12-0${(idx % 8) + 1}` : "Awaiting Field Survey"
+    last_audit: loc.app ? `2026-12-0${(idx % 8) + 1}` : null
 }));
 
 // ==========================================
-// PAGE 1: INTERACTIVE MAP (index.html)
+// 3. INTERACTIVE MAP VIEW (index.html)
 // ==========================================
 if (document.getElementById('map')) {
-    const map = L.map('map').setView([38.05, 32.65], 8);
+    const map = L.map('map', { zoomControl: true }).setView([38.05, 32.65], 8);
 
-    // 1. Esri World Street Map (Keyless, no Referer block, reliable street basemap)
-    const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri | Data &copy; OpenStreetMap contributors | AquaWatch GIS',
+    // Low-saturation clean basemap: CARTO Positron No-Labels + Light Reference Labels
+    const positronBase = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        subdomains: 'abcd',
         maxZoom: 19
-    }).addTo(map);
+    });
 
-    // 2. OpenStreetMap Deutschland (Keyless OSM mirror that works cleanly on GitHub Pages)
-    const osmDE = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors | AquaWatch GIS',
+    const positronLabels = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 19,
+        pane: 'shadowPane'
+    });
+
+    const cleanBasemapGroup = L.layerGroup([positronBase, positronLabels]).addTo(map);
+
+    const osmStandard = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
     });
 
-    // 3. Esri Satellite Imagery
     const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 19
     });
 
-    L.control.layers({
-        "Street Map (OSM / Esri)": esriStreet,
-        "OpenStreetMap (Standard)": osmDE,
-        "Satellite Imagery": esriSatellite
+    const layerControl = L.control.layers({
+        "Sade Harita (Positron)": cleanBasemapGroup,
+        "Sokak Haritası (OSM)": osmStandard,
+        "Uydu Görüntüsü": esriSatellite
+    }, null, { position: 'topright' }).addTo(map);
+
+    // Marker Clustering to prevent overlap in dense areas (e.g., Konya center)
+    const markersCluster = L.markerClusterGroup({
+        maxClusterRadius: 42,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false
     }).addTo(map);
+
+    const analysisLayer = L.layerGroup().addTo(map);
 
     let currentRole = 'Citizen';
     let interactionMode = null;
-    let markersLayer = L.layerGroup().addTo(map);
-    let analysisLayer = L.layerGroup().addTo(map);
 
     function getMarkerIcon(src) {
         if (!src.is_approved) {
             return L.divIcon({
                 className: '',
-                html: `<div class="custom-pin pin-pending"><i class="fa-solid fa-hourglass-half"></i></div>`,
-                iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26]
+                html: `<div class="gis-marker gis-marker--pending" title="${t('leg_pending')}"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12],
+                popupAnchor: [0, -12]
             });
         }
         if (src.status === 'Maintenance') {
             return L.divIcon({
                 className: '',
-                html: `<div class="custom-pin pin-maintenance"><i class="fa-solid fa-triangle-exclamation"></i></div>`,
-                iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26]
+                html: `<div class="gis-marker gis-marker--maintenance" title="${t('leg_maintenance')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 4L2 20h20L12 4zm0 5l5.5 9h-11L12 9z"/></svg></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12],
+                popupAnchor: [0, -12]
             });
         }
         if (src.category === 'Potable') {
             return L.divIcon({
                 className: '',
-                html: `<div class="custom-pin pin-potable"><i class="fa-solid fa-droplet"></i></div>`,
-                iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26]
+                html: `<div class="gis-marker gis-marker--potable" title="${t('leg_potable')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12],
+                popupAnchor: [0, -12]
             });
         }
         return L.divIcon({
             className: '',
-            html: `<div class="custom-pin pin-utility"><i class="fa-solid fa-faucet-drip"></i></div>`,
-            iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26]
+            html: `<div class="gis-marker gis-marker--utility" title="${t('leg_utility')}"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/></svg></div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+            popupAnchor: [0, -12]
         });
     }
 
+    function setFeedback(msg, isError = false) {
+        const el = document.getElementById('toolStatus');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle('error', isError);
+    }
+
     window.renderMap = function () {
-        markersLayer.clearLayers();
+        markersCluster.clearLayers();
         const showPotable = document.getElementById('chkPotable').checked;
         const showUtility = document.getElementById('chkUtility').checked;
         const showMaint = document.getElementById('chkMaintenance').checked;
         const showPending = document.getElementById('chkPending').checked;
 
-        let potableCount = 0, utilityCount = 0, pendingCount = 0;
+        let potableCount = 0;
+        let utilityCount = 0;
+        let maintCount = 0;
+        let pendingCount = 0;
+
         const reportSelect = document.getElementById('reportSourceSelect');
         reportSelect.innerHTML = '';
 
         waterSources.forEach(src => {
-            if (!src.is_approved) pendingCount++;
-            else if (src.category === 'Potable') potableCount++;
-            else utilityCount++;
+            if (!src.is_approved) {
+                pendingCount++;
+            } else {
+                if (src.status === 'Maintenance') maintCount++;
+                if (src.category === 'Potable') potableCount++;
+                else utilityCount++;
 
-            if (src.is_approved) {
                 const opt = document.createElement('option');
                 opt.value = src.id;
                 opt.textContent = `${src.name} (${src.district})`;
                 reportSelect.appendChild(opt);
             }
 
+            // Visibility rules
             if (!src.is_approved && (currentRole !== 'DataReviewer' || !showPending)) return;
             if (src.is_approved && src.status === 'Maintenance' && !showMaint) return;
             if (src.is_approved && src.status === 'Active' && src.category === 'Potable' && !showPotable) return;
             if (src.is_approved && src.status === 'Active' && src.category === 'CleanUtility' && !showUtility) return;
 
-            const statusColor = !src.is_approved ? '#a855f7' : (src.status === 'Active' ? '#10b981' : '#f97316');
+            const catLabel = src.category === 'Potable' ? t('leg_potable') : t('leg_utility');
+            const stLabel = !src.is_approved ? t('st_pending') : (src.status === 'Active' ? t('st_active') : t('leg_maintenance'));
+            const qualityText = src.ph ? `pH ${src.ph} · ${src.ntu} NTU` : '—';
+            const auditText = src.last_audit || '—';
+
             const popupHtml = `
-                <div class="popup-title">${src.name}</div>
-                <div class="popup-meta">
-                    <b>Location:</b> ${src.district}, Konya<br/>
-                    <b>Category:</b> ${src.category === 'Potable' ? 'Potable Drinking Water' : 'Clean Utility Water'}<br/>
-                    <b>Field Audit:</b> ${src.ph ? `pH ${src.ph} | ${src.ntu} NTU` : 'Pending Survey'}<br/>
-                    <b>Last Check:</b> ${src.last_audit}<br/>
-                    <span class="status-pill" style="background:${statusColor}; color:#fff;">
-                        ${src.is_approved ? src.status : 'Pending Municipal Approval'}
-                    </span>
-                </div>
+                <div class="popup-header">${src.name}</div>
+                <table class="popup-table">
+                    <tr><th>${t('pop_district')}</th><td>${src.district}</td></tr>
+                    <tr><th>${t('pop_category')}</th><td>${catLabel}</td></tr>
+                    <tr><th>${t('pop_status')}</th><td>${stLabel}</td></tr>
+                    <tr><th>${t('pop_quality')}</th><td>${qualityText}</td></tr>
+                    <tr><th>${t('pop_audit')}</th><td>${auditText}</td></tr>
+                </table>
             `;
 
-            L.marker([src.lat, src.lng], { icon: getMarkerIcon(src) })
-                .bindPopup(popupHtml)
-                .addTo(markersLayer);
+            const marker = L.marker([src.lat, src.lng], { icon: getMarkerIcon(src) }).bindPopup(popupHtml);
+            markersCluster.addLayer(marker);
         });
 
-        document.getElementById('statPotable').textContent = potableCount;
-        document.getElementById('statUtility').textContent = utilityCount;
-        document.getElementById('statPending').textContent = pendingCount;
+        document.getElementById('countPotable').textContent = potableCount;
+        document.getElementById('countUtility').textContent = utilityCount;
+        document.getElementById('countMaintenance').textContent = maintCount;
+        document.getElementById('countPending').textContent = pendingCount;
+
+        const totalCount = waterSources.length;
+        const summaryEl = document.getElementById('summaryLine');
+        if (summaryEl) {
+            summaryEl.textContent = currentLang === 'tr'
+                ? `Toplam ${totalCount} kaynak · ${pendingCount} onay bekliyor`
+                : `Total ${totalCount} sources · ${pendingCount} pending review`;
+        }
 
         renderReviewerQueue();
     };
@@ -232,7 +459,7 @@ if (document.getElementById('map')) {
         document.getElementById('btnCitizenMode').classList.toggle('active', role === 'Citizen');
         document.getElementById('btnReviewerMode').classList.toggle('active', role === 'DataReviewer');
         document.getElementById('reviewerPanel').style.display = role === 'DataReviewer' ? 'block' : 'none';
-        document.getElementById('pendingFilterRow').style.display = role === 'DataReviewer' ? 'flex' : 'none';
+        document.getElementById('pendingFilterRow').style.display = role === 'DataReviewer' ? 'grid' : 'none';
         renderMap();
     };
 
@@ -240,16 +467,16 @@ if (document.getElementById('map')) {
         const container = document.getElementById('pendingList');
         const pending = waterSources.filter(s => !s.is_approved);
         if (pending.length === 0) {
-            container.innerHTML = '<div class="coord-hint">No pending water source suggestions.</div>';
+            container.innerHTML = `<div class="empty-state">${t('queue_empty')}</div>`;
             return;
         }
         container.innerHTML = pending.map(s => `
             <div class="queue-item">
-                <strong>${s.name}</strong><br/>
-                <span>${s.district} • ${s.category} (${s.lat.toFixed(4)}, ${s.lng.toFixed(4)})</span>
+                <div class="queue-item-title">${s.name}</div>
+                <div class="queue-item-meta">${s.district} · ${s.category === 'Potable' ? t('leg_potable') : t('leg_utility')} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</div>
                 <div class="queue-actions">
-                    <button class="btn-approve" onclick="approveSource(${s.id})"><i class="fa-solid fa-check"></i> Approve & Publish</button>
-                    <button class="btn-reject" onclick="rejectSource(${s.id})"><i class="fa-solid fa-xmark"></i> Reject</button>
+                    <button type="button" class="btn-primary" onclick="approveSource(${s.id})">${t('btn_approve')}</button>
+                    <button type="button" class="btn-danger-outline" onclick="rejectSource(${s.id})">${t('btn_reject')}</button>
                 </div>
             </div>
         `).join('');
@@ -262,7 +489,7 @@ if (document.getElementById('map')) {
             src.status = 'Active';
             src.ph = '7.2';
             src.ntu = '0.4';
-            src.last_audit = '2026-12-10 (Approved)';
+            src.last_audit = '2026-12-11';
             renderMap();
         }
     };
@@ -281,16 +508,20 @@ if (document.getElementById('map')) {
             target.classList.add('visible');
             if (formId === 'suggestForm') {
                 interactionMode = 'suggest';
-                document.getElementById('toolStatus').textContent = 'Click anywhere on the Konya map to place the suggested source.';
+                setFeedback(t('msg_pick_suggest'));
+            } else {
+                interactionMode = null;
+                setFeedback('');
             }
         } else {
             interactionMode = null;
+            setFeedback('');
         }
     };
 
     window.activateNearestTool = function () {
         interactionMode = 'nearest';
-        document.getElementById('toolStatus').textContent = 'Click anywhere in Konya on the map to find the nearest active potable water source!';
+        setFeedback(t('msg_pick_nearest'));
     };
 
     map.on('click', function (e) {
@@ -298,7 +529,7 @@ if (document.getElementById('map')) {
 
         if (interactionMode === 'suggest') {
             document.getElementById('newSourceCoords').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-            document.getElementById('toolStatus').textContent = 'Location captured! Fill in details and submit.';
+            setFeedback(t('msg_coords_ok'));
         } else if (interactionMode === 'nearest') {
             analysisLayer.clearLayers();
             const activePotable = waterSources.filter(s => s.is_approved && s.status === 'Active' && s.category === 'Potable');
@@ -309,14 +540,21 @@ if (document.getElementById('map')) {
             const nearest = turf.nearestPoint(userPt, pts);
             const distKm = turf.distance(userPt, nearest, { units: 'kilometers' });
 
-            L.circleMarker([lat, lng], { radius: 7, color: '#ef4444', fillColor: '#ef4444', fillOpacity: 1 })
-                .bindPopup('<b>Your Selected Location</b>').addTo(analysisLayer);
+            L.circleMarker([lat, lng], {
+                radius: 6,
+                color: '#0f5268',
+                fillColor: '#0f5268',
+                fillOpacity: 1
+            }).addTo(analysisLayer);
 
-            L.polyline([[lat, lng], [nearest.properties.lat, nearest.properties.lng]], { color: '#0284c7', weight: 4, dashArray: '6 6' })
-                .addTo(analysisLayer);
+            L.polyline([[lat, lng], [nearest.properties.lat, nearest.properties.lng]], {
+                color: '#0f5268',
+                weight: 2.5,
+                dashArray: '5 5'
+            }).addTo(analysisLayer);
 
-            document.getElementById('toolStatus').innerHTML =
-                `Nearest Potable Source: <b>${nearest.properties.name}</b> (${distKm < 1 ? (distKm * 1000).toFixed(0) + ' m' : distKm.toFixed(2) + ' km'} away)`;
+            const distLabel = distKm < 1 ? `${(distKm * 1000).toFixed(0)} m` : `${distKm.toFixed(2)} km`;
+            setFeedback(`${t('msg_nearest_res')} ${nearest.properties.name} (${distLabel})`);
             interactionMode = null;
         }
     });
@@ -324,7 +562,10 @@ if (document.getElementById('map')) {
     window.submitNewSource = function (e) {
         e.preventDefault();
         const coords = document.getElementById('newSourceCoords').value.split(',').map(Number);
-        if (coords.length !== 2 || isNaN(coords[0])) return;
+        if (coords.length !== 2 || isNaN(coords[0])) {
+            setFeedback(t('msg_coords_err'), true);
+            return;
+        }
 
         waterSources.push({
             id: Date.now(),
@@ -337,13 +578,13 @@ if (document.getElementById('map')) {
             lng: coords[1],
             ph: null,
             ntu: null,
-            last_audit: 'Awaiting Field Survey'
+            last_audit: null
         });
 
         e.target.reset();
         document.getElementById('suggestForm').classList.remove('visible');
         interactionMode = null;
-        document.getElementById('toolStatus').textContent = 'Submitted! Hidden from public map until Municipality Reviewer approves.';
+        setFeedback(t('msg_suggest_ok'));
         renderMap();
     };
 
@@ -357,14 +598,23 @@ if (document.getElementById('map')) {
         }
         e.target.reset();
         document.getElementById('reportForm').classList.remove('visible');
-        document.getElementById('toolStatus').textContent = 'Issue reported to municipality! Source marked as Maintenance.';
+        setFeedback(t('msg_report_ok'));
     };
 
-    renderMap();
+    window.toggleBottomSheet = function () {
+        const panel = document.getElementById('sidePanel');
+        const btn = panel.querySelector('.sheet-handle');
+        const icon = document.getElementById('sheetToggleIcon');
+        const collapsed = panel.classList.toggle('sheet-collapsed');
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        icon.textContent = collapsed ? '▴' : '▾';
+    };
+
+    applyLanguage();
 }
 
 // ==========================================
-// PAGE 2: DIRECTORY TABLE (su_kaynaklari.html)
+// 4. DIRECTORY VIEW (su_kaynaklari.html)
 // ==========================================
 if (document.getElementById('directoryTableBody')) {
     window.filterDirectory = function () {
@@ -372,7 +622,6 @@ if (document.getElementById('directoryTableBody')) {
         const cat = document.getElementById('categoryFilter').value;
         const st = document.getElementById('statusFilter').value;
 
-        // Only approved sources are publicly visible
         const filtered = waterSources.filter(s => {
             if (!s.is_approved) return false;
             const matchesText = s.name.toLowerCase().includes(q) || s.district.toLowerCase().includes(q);
@@ -381,21 +630,30 @@ if (document.getElementById('directoryTableBody')) {
             return matchesText && matchesCat && matchesSt;
         });
 
-        document.getElementById('visibleCount').textContent = filtered.length;
         const tbody = document.getElementById('directoryTableBody');
-        tbody.innerHTML = filtered.map(s => `
-            <tr>
-                <td>#${s.id}</td>
-                <td><strong>${s.name}</strong></td>
-                <td>${s.district}</td>
-                <td>${s.category === 'Potable' ? '<span style="color:#38bdf8;">💧 Potable</span>' : '<span style="color:#10b981;">🚰 Clean Utility</span>'}</td>
-                <td>${s.status === 'Active' ? '<span style="color:#10b981;">Active</span>' : '<span style="color:#f97316;">Maintenance</span>'}</td>
-                <td>pH ${s.ph} | ${s.ntu} NTU</td>
-                <td>${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</td>
-                <td>${s.last_audit}</td>
-            </tr>
-        `).join('');
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">${t('dir_empty')}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(s => {
+            const catLabel = s.category === 'Potable' ? t('leg_potable') : t('leg_utility');
+            const stColor = s.status === 'Active' ? 'var(--status-utility)' : 'var(--status-maintenance)';
+            const stLabel = s.status === 'Active' ? t('st_active') : t('leg_maintenance');
+            return `
+                <tr>
+                    <td>#${s.id}</td>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.district}</td>
+                    <td>${catLabel}</td>
+                    <td><span class="status-dot" style="background:${stColor};"></span>${stLabel}</td>
+                    <td>pH ${s.ph} · ${s.ntu} NTU</td>
+                    <td>${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</td>
+                    <td>${s.last_audit || '—'}</td>
+                </tr>
+            `;
+        }).join('');
     };
 
-    filterDirectory();
+    applyLanguage();
 }

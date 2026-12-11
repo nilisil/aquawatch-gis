@@ -1,156 +1,197 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AquaWatch GIS — Konya Clean & Potable Water Access Map</title>
-    <!-- Leaflet CSS & JS -->
+    <meta name="referrer" content="origin" />
+    <title>AquaWatch GIS — Konya Su Kaynakları Haritası</title>
+    <!-- Leaflet & MarkerCluster -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Turf.js for Spatial Analysis -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <!-- Turf.js Spatial Analysis -->
     <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
-    <!-- FontAwesome for Map Symbols -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <!-- Custom Styles -->
+    <!-- Design Tokens & Component Styles -->
+    <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<header>
-    <div class="brand">
-        <i class="fa-solid fa-droplet"></i>
-        <div>
-            <h1>AquaWatch GIS <span>All Konya Region (OSM Base)</span></h1>
-        </div>
-    </div>
-    <div class="role-switch">
-        <a href="su_kaynaklari.html" class="nav-link-btn">
-            <i class="fa-solid fa-list-check"></i> Water Inventory
-        </a>
-        <button id="btnCitizenMode" class="role-btn active" onclick="setRole('Citizen')">
-            <i class="fa-solid fa-user"></i> Citizen View
-        </button>
-        <button id="btnReviewerMode" class="role-btn" onclick="setRole('DataReviewer')">
-            <i class="fa-solid fa-shield-halved"></i> Municipality Reviewer
+<header class="app-header">
+    <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </span>
+        <span class="brand-title">AquaWatch GIS</span>
+    </a>
+
+    <div class="header-controls">
+        <nav class="segmented-control" aria-label="Görünüm ve rol seçimi">
+            <a href="su_kaynaklari.html" class="seg-btn" data-i18n="nav_inventory">Envanter</a>
+            <button type="button" id="btnCitizenMode" class="seg-btn active" onclick="setRole('Citizen')" data-i18n="nav_citizen">Vatandaş</button>
+            <button type="button" id="btnReviewerMode" class="seg-btn" onclick="setRole('DataReviewer')" data-i18n="nav_reviewer">Denetleyici</button>
+        </nav>
+
+        <button type="button" id="langToggleBtn" class="icon-toggle-btn" onclick="toggleLanguage()" aria-label="Dil değiştir">TR</button>
+        <button type="button" id="themeToggleBtn" class="icon-toggle-btn" onclick="toggleTheme()" aria-label="Tema değiştir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
         </button>
     </div>
 </header>
 
 <div class="main-container">
-    <aside>
-        <!-- Stats Summary -->
-        <div class="card">
-            <h3><i class="fa-solid fa-chart-pie"></i> Konya Region Water Inventory</h3>
-            <div class="stats-grid">
-                <div class="stat-box"><strong id="statPotable">0</strong><span>Potable</span></div>
-                <div class="stat-box"><strong id="statUtility">0</strong><span>Clean Utility</span></div>
-                <div class="stat-box"><strong id="statPending">0</strong><span>Pending Audit</span></div>
-            </div>
-        </div>
+    <aside id="sidePanel" class="side-panel" aria-label="Harita kontrolleri">
+        <button type="button" class="sheet-handle" onclick="toggleBottomSheet()" aria-expanded="true">
+            <span data-i18n="sheet_title">Katmanlar ve Araçlar</span>
+            <span id="sheetToggleIcon" aria-hidden="true">▾</span>
+        </button>
 
-        <!-- Map Legend & Filters -->
-        <div class="card">
-            <h3><i class="fa-solid fa-layer-group"></i> Map Symbols & OSM Layers</h3>
-            <div class="filter-row">
-                <label class="filter-label">
+        <div id="summaryLine" class="panel-summary tabular">Toplam 70 kaynak · 5 onay bekliyor</div>
+
+        <!-- 1. Bölge Seçimi -->
+        <section class="panel-section">
+            <h2 class="section-heading" data-i18n="sec_region">Bölge Seçimi</h2>
+            <label for="regionZoom" class="field-label" data-i18n="lbl_region">Konya Alt Bölgesi</label>
+            <select id="regionZoom" class="control-input" onchange="zoomToRegion(this.value)">
+                <option value="all" data-i18n="reg_all">Tüm Konya İli</option>
+                <option value="center" data-i18n="reg_center">Konya Merkez (Selçuklu / Meram / Karatay)</option>
+                <option value="north" data-i18n="reg_north">Kuzey Ovaları (Cihanbeyli / Kulu / Altınekin)</option>
+                <option value="west" data-i18n="reg_west">Batı Göller Bölgesi (Beyşehir / Seydişehir / Akşehir)</option>
+                <option value="south" data-i18n="reg_south">Güney Yaylaları (Bozkır / Hadim / Taşkent)</option>
+                <option value="east" data-i18n="reg_east">Doğu Havzası (Ereğli / Karapınar / Halkapınar)</option>
+            </select>
+        </section>
+
+        <!-- 2. Katmanlar ve Lejant -->
+        <section class="panel-section">
+            <h2 class="section-heading" data-i18n="sec_legend">Katmanlar ve Lejant</h2>
+            <div class="legend-list">
+                <label class="legend-row">
                     <input type="checkbox" id="chkPotable" checked onchange="renderMap()" />
-                    <span class="badge-icon" style="background:#0284c7;"><i class="fa-solid fa-droplet"></i></span>
-                    Potable Water (İçilebilir Su)
+                    <span class="legend-glyph" aria-hidden="true">
+                        <span class="gis-marker gis-marker--potable" style="width:18px;height:18px;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                        </span>
+                    </span>
+                    <span class="legend-text" data-i18n="leg_potable">İçilebilir Su</span>
+                    <span id="countPotable" class="legend-count">0</span>
                 </label>
-            </div>
-            <div class="filter-row">
-                <label class="filter-label">
+
+                <label class="legend-row">
                     <input type="checkbox" id="chkUtility" checked onchange="renderMap()" />
-                    <span class="badge-icon" style="background:#10b981;"><i class="fa-solid fa-faucet-drip"></i></span>
-                    Clean Utility (Kullanım Suyu)
+                    <span class="legend-glyph" aria-hidden="true">
+                        <span class="gis-marker gis-marker--utility" style="width:18px;height:18px;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/></svg>
+                        </span>
+                    </span>
+                    <span class="legend-text" data-i18n="leg_utility">Kullanım Suyu</span>
+                    <span id="countUtility" class="legend-count">0</span>
                 </label>
-            </div>
-            <div class="filter-row">
-                <label class="filter-label">
+
+                <label class="legend-row">
                     <input type="checkbox" id="chkMaintenance" checked onchange="renderMap()" />
-                    <span class="badge-icon" style="background:#f97316;"><i class="fa-solid fa-triangle-exclamation"></i></span>
-                    Maintenance / Reported
+                    <span class="legend-glyph" aria-hidden="true">
+                        <span class="gis-marker gis-marker--maintenance" style="width:18px;height:18px;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M12 4L2 20h20L12 4zm0 5l5.5 9h-11L12 9z"/></svg>
+                        </span>
+                    </span>
+                    <span class="legend-text" data-i18n="leg_maintenance">Bakımda</span>
+                    <span id="countMaintenance" class="legend-count">0</span>
                 </label>
-            </div>
-            <div class="filter-row" id="pendingFilterRow" style="display:none;">
-                <label class="filter-label">
+
+                <label class="legend-row" id="pendingFilterRow" style="display:none;">
                     <input type="checkbox" id="chkPending" checked onchange="renderMap()" />
-                    <span class="badge-icon" style="background:#a855f7;"><i class="fa-solid fa-hourglass-half"></i></span>
-                    Pending Approval (Hidden Publicly)
+                    <span class="legend-glyph" aria-hidden="true">
+                        <span class="gis-marker gis-marker--pending" style="width:18px;height:18px;">
+                            <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+                        </span>
+                    </span>
+                    <span class="legend-text" data-i18n="leg_pending">Onay Bekliyor</span>
+                    <span id="countPending" class="legend-count">0</span>
                 </label>
             </div>
-            <div style="margin-top:8px;">
-                <label style="font-size:0.75rem; color:#94a3b8; display:block; margin-bottom:4px;">Zoom to Region / District:</label>
-                <select id="regionZoom" onchange="zoomToRegion(this.value)">
-                    <option value="all">All Konya Province (Tüm Konya)</option>
-                    <option value="center">Konya City Center (Selçuklu / Meram / Karatay)</option>
-                    <option value="north">Northern Plains (Cihanbeyli / Kulu / Altınekin)</option>
-                    <option value="west">Western Lakes (Beyşehir / Seydişehir / Akşehir / Ilgın)</option>
-                    <option value="south">Southern Highlands (Bozkır / Hadim / Taşkent)</option>
-                    <option value="east">Eastern Basin (Ereğli / Karapınar / Halkapınar)</option>
-                </select>
-            </div>
-        </div>
+        </section>
 
-        <!-- Citizen Spatial Tools -->
-        <div class="card">
-            <h3><i class="fa-solid fa-location-crosshairs"></i> Spatial Tools & Crowdsourcing</h3>
-            <div class="btn-group">
-                <button class="action-btn btn-nearest" onclick="activateNearestTool()">
-                    <i class="fa-solid fa-route"></i> Find Nearest Potable Water
+        <!-- 3. Eylemler -->
+        <section class="panel-section">
+            <h2 class="section-heading" data-i18n="sec_actions">Eylemler</h2>
+            <div class="action-stack">
+                <button type="button" class="btn-primary" onclick="activateNearestTool()" data-i18n="btn_nearest">
+                    En Yakın İçilebilir Suyu Bul
                 </button>
-                <button class="action-btn btn-suggest" onclick="toggleForm('suggestForm')">
-                    <i class="fa-solid fa-plus-circle"></i> Suggest Source
-                </button>
-                <button class="action-btn btn-report" onclick="toggleForm('reportForm')">
-                    <i class="fa-solid fa-bullhorn"></i> Report Issue
-                </button>
+                <div class="secondary-row">
+                    <button type="button" class="btn-secondary" onclick="toggleForm('suggestForm')" data-i18n="btn_suggest">
+                        Kaynak Öner
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="toggleForm('reportForm')" data-i18n="btn_report">
+                        Sorun Bildir
+                    </button>
+                </div>
             </div>
-            <p id="toolStatus" class="coord-hint" style="margin-top:8px;">
-                Tip: Switch base maps at top-right (OSM Voyager / Classic / Satellite). Click any pin for pH & NTU details.
-            </p>
+            <p id="toolStatus" class="status-feedback" role="status" aria-live="polite"></p>
 
-            <!-- Suggest New Source Form -->
-            <form id="suggestForm" class="form-box" onsubmit="submitNewSource(event)">
-                <strong style="font-size:0.82rem; color:#10b981;">Suggest New Water Source (Requires Approval)</strong>
-                <input type="text" id="newSourceName" placeholder="Source Name (e.g., Kulu Park Çeşmesi)" required />
-                <input type="text" id="newSourceDistrict" placeholder="District / Town (e.g., Kulu, Çumra, Meram)" required />
-                <select id="newSourceCategory">
-                    <option value="Potable">Potable Water (İçilebilir Su)</option>
-                    <option value="CleanUtility">Clean Utility Water (Temiz Kullanım Suyu)</option>
-                </select>
-                <input type="text" id="newSourceCoords" placeholder="Click map to pick coordinates..." readonly required />
-                <button type="submit" class="action-btn btn-suggest">Submit for Municipal Review</button>
+            <!-- Yeni Kaynak Önerme Formu -->
+            <form id="suggestForm" class="inline-form" onsubmit="submitNewSource(event)">
+                <div class="form-title" data-i18n="form_suggest_title">Yeni Su Kaynağı Öner</div>
+                <div>
+                    <label for="newSourceName" class="field-label" data-i18n="lbl_src_name">Kaynak Adı</label>
+                    <input type="text" id="newSourceName" class="control-input" required />
+                </div>
+                <div>
+                    <label for="newSourceDistrict" class="field-label" data-i18n="lbl_district">İlçe / Mahalle</label>
+                    <input type="text" id="newSourceDistrict" class="control-input" required />
+                </div>
+                <div>
+                    <label for="newSourceCategory" class="field-label" data-i18n="lbl_category">Kategori</label>
+                    <select id="newSourceCategory" class="control-input">
+                        <option value="Potable" data-i18n="leg_potable">İçilebilir Su</option>
+                        <option value="CleanUtility" data-i18n="leg_utility">Kullanım Suyu</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="newSourceCoords" class="field-label" data-i18n="lbl_coords">Koordinat (Haritadan seçin)</label>
+                    <input type="text" id="newSourceCoords" class="control-input tabular" readonly required />
+                </div>
+                <button type="submit" class="btn-primary" data-i18n="btn_submit_review">Onaya Gönder</button>
             </form>
 
-            <!-- Report Issue Form -->
-            <form id="reportForm" class="form-box" onsubmit="submitIssueReport(event)">
-                <strong style="font-size:0.82rem; color:#ef4444;">Report Water / Tap Issue</strong>
-                <select id="reportSourceSelect"></select>
-                <select id="reportIssueType">
-                    <option value="NoWater">No Water (Su Akmıyor)</option>
-                    <option value="DirtyWater">Dirty / Turbid Water (Kirli Su)</option>
-                    <option value="BrokenTap">Broken Tap / Leak (Kırık Musluk)</option>
-                </select>
-                <textarea id="reportDesc" rows="2" placeholder="Describe the issue..." required></textarea>
-                <button type="submit" class="action-btn btn-report">Send to Municipality</button>
+            <!-- Sorun Bildirme Formu -->
+            <form id="reportForm" class="inline-form" onsubmit="submitIssueReport(event)">
+                <div class="form-title" data-i18n="form_report_title">Arıza veya Kirlilik Bildir</div>
+                <div>
+                    <label for="reportSourceSelect" class="field-label" data-i18n="lbl_select_src">Su Kaynağı</label>
+                    <select id="reportSourceSelect" class="control-input"></select>
+                </div>
+                <div>
+                    <label for="reportIssueType" class="field-label" data-i18n="lbl_issue_type">Sorun Türü</label>
+                    <select id="reportIssueType" class="control-input">
+                        <option value="NoWater" data-i18n="iss_no_water">Su Akmıyor</option>
+                        <option value="DirtyWater" data-i18n="iss_dirty">Kirli veya Bulanık Su</option>
+                        <option value="BrokenTap" data-i18n="iss_broken">Kırık Musluk / Sızıntı</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="reportDesc" class="field-label" data-i18n="lbl_desc">Açıklama</label>
+                    <textarea id="reportDesc" class="control-input" rows="2" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary" data-i18n="btn_send_report">Bildirimi Gönder</button>
             </form>
-        </div>
+        </section>
 
-        <!-- Municipality Data Reviewer Queue -->
-        <div class="card" id="reviewerPanel" style="display:none; border-color:#f59e0b;">
-            <h3 style="color:#f59e0b;"><i class="fa-solid fa-clipboard-check"></i> Data Reviewer Queue</h3>
-            <p class="coord-hint" style="margin-bottom:8px;">
-                Unverified citizen suggestions remain hidden from the public map until approved here:
-            </p>
-            <div id="pendingList"></div>
-        </div>
+        <!-- 4. Gözden Geçirme Kuyruğu (Yalnızca Denetleyici Rolünde) -->
+        <section class="panel-section" id="reviewerPanel" style="display:none;">
+            <h2 class="section-heading" data-i18n="sec_queue">Gözden Geçirme Kuyruğu</h2>
+            <div id="pendingList" class="queue-list"></div>
+        </section>
     </aside>
 
-    <div id="map"></div>
+    <main class="map-wrapper">
+        <div id="map" role="region" aria-label="Konya su kaynakları etkileşimli haritası"></div>
+    </main>
 </div>
 
-<!-- Application Logic -->
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

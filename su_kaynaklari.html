@@ -1,68 +1,77 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AquaWatch GIS — Konya Water Sources Directory</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <title>AquaWatch GIS — Su Kaynakları Envanteri</title>
+    <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="style.css" />
 </head>
 <body class="directory-body">
 
-<header>
-    <div class="brand">
-        <i class="fa-solid fa-droplet"></i>
-        <div>
-            <h1>AquaWatch GIS <span>Verified Water Sources Directory</span></h1>
-        </div>
-    </div>
-    <div class="role-switch">
-        <a href="index.html" class="nav-link-btn">
-            <i class="fa-solid fa-map-location-dot"></i> Back to Interactive Map
-        </a>
+<header class="app-header">
+    <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </span>
+        <span class="brand-title">AquaWatch GIS</span>
+    </a>
+
+    <div class="header-controls">
+        <nav class="segmented-control" aria-label="Sayfa seçimi">
+            <a href="su_kaynaklari.html" class="seg-btn" aria-current="page" data-i18n="nav_inventory">Envanter</a>
+            <a href="index.html" class="seg-btn" data-i18n="nav_map">Harita</a>
+        </nav>
+        <button type="button" id="langToggleBtn" class="icon-toggle-btn" onclick="toggleLanguage()" aria-label="Dil değiştir">TR</button>
+        <button type="button" id="themeToggleBtn" class="icon-toggle-btn" onclick="toggleTheme()" aria-label="Tema değiştir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        </button>
     </div>
 </header>
 
 <main class="directory-container">
-    <div class="card">
-        <h3><i class="fa-solid fa-filter"></i> Filter Public Water Sources (Konya Province)</h3>
-        <div class="filter-bar">
-            <input type="text" id="searchInput" placeholder="Search by source name or district (e.g., Selçuklu, Kulu, Beyşehir)..." oninput="filterDirectory()" />
-            <select id="categoryFilter" onchange="filterDirectory()">
-                <option value="ALL">All Categories (Tüm Kategoriler)</option>
-                <option value="Potable">Potable Water (İçilebilir Su)</option>
-                <option value="CleanUtility">Clean Utility Water (Temiz Kullanım Suyu)</option>
+    <div class="directory-toolbar">
+        <div>
+            <label for="searchInput" class="field-label" data-i18n="dir_search_lbl">Kaynak veya İlçe Ara</label>
+            <input type="text" id="searchInput" class="control-input" oninput="filterDirectory()" />
+        </div>
+        <div>
+            <label for="categoryFilter" class="field-label" data-i18n="lbl_category">Kategori</label>
+            <select id="categoryFilter" class="control-input" onchange="filterDirectory()">
+                <option value="ALL" data-i18n="opt_all_cat">Tüm Kategoriler</option>
+                <option value="Potable" data-i18n="leg_potable">İçilebilir Su</option>
+                <option value="CleanUtility" data-i18n="leg_utility">Kullanım Suyu</option>
             </select>
-            <select id="statusFilter" onchange="filterDirectory()">
-                <option value="ALL">All Public Statuses</option>
-                <option value="Active">Active (Aktif)</option>
-                <option value="Maintenance">Maintenance (Bakımda)</option>
+        </div>
+        <div>
+            <label for="statusFilter" class="field-label" data-i18n="lbl_status">Durum</label>
+            <select id="statusFilter" class="control-input" onchange="filterDirectory()">
+                <option value="ALL" data-i18n="opt_all_st">Tüm Durumlar</option>
+                <option value="Active" data-i18n="st_active">Aktif</option>
+                <option value="Maintenance" data-i18n="leg_maintenance">Bakımda</option>
             </select>
         </div>
     </div>
 
-    <div class="card">
-        <h3><i class="fa-solid fa-table"></i> Approved Public Inventory (<span id="visibleCount">0</span> Sources)</h3>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Source Name</th>
-                        <th>District</th>
-                        <th>Category</th>
-                        <th>Status</th>
-                        <th>Water Quality (pH / NTU)</th>
-                        <th>Coordinates (EPSG:4326)</th>
-                        <th>Last Field Audit</th>
-                    </tr>
-                </thead>
-                <tbody id="directoryTableBody"></tbody>
-            </table>
-        </div>
+    <div class="directory-table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th data-i18n="lbl_src_name">Kaynak Adı</th>
+                    <th data-i18n="th_district">İlçe</th>
+                    <th data-i18n="lbl_category">Kategori</th>
+                    <th data-i18n="lbl_status">Durum</th>
+                    <th data-i18n="th_quality">Su Kalitesi (pH / NTU)</th>
+                    <th data-i18n="th_coords">Koordinat</th>
+                    <th data-i18n="th_audit">Son Denetim</th>
+                </tr>
+            </thead>
+            <tbody id="directoryTableBody"></tbody>
+        </table>
     </div>
 </main>
 
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
