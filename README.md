@@ -50,7 +50,6 @@ Use the following pre-configured accounts to test both roles on the live map:
 
 | Role | Permissions | Email | Password |
 | :--- | :--- | :--- | :--- |
-| **Municipality (Admin)** | Approval Queue + Create New Municipality Staff | `admin@konya.bel.tr` | `123` |
 | **Citizen** | Suggest New Water Source + Report Issues | `vatandas@ornek.com` | `123` |
 
 ## Author
