@@ -1,4 +1,4 @@
-# AquaWatch GIS: Clean & Potable Water Access Map
+# AquaWatch: Clean & Potable Water Access Map
 
 [![Live Demo](https://img.shields.io/badge/Live_Map-GitHub_Pages-0f5268?style=flat-square)](https://nilisil.github.io/aquawatch-gis/)
 ![Stack](https://img.shields.io/badge/GIS-Leaflet_%2B_MarkerCluster_%2B_Turf.js-15803d?style=flat-square)
