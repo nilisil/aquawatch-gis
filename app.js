@@ -366,9 +366,7 @@ window.switchAuthRole = function (role) {
         muniNote.style.display = 'block';
         document.getElementById('loginForm').style.display = 'flex';
         document.getElementById('citizenRegisterForm').style.display = 'none';
-        hint.textContent = currentLang === 'tr'
-            ? 'Demo Belediye (Admin): admin@konya.bel.tr / Şifre: 123'
-            : 'Demo Municipality (Admin): admin@konya.bel.tr / Password: 123';
+        hint.textContent = currentLang === ''
     } else {
         subtabs.style.display = 'flex';
         muniNote.style.display = 'none';
