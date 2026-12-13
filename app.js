@@ -366,7 +366,7 @@ window.switchAuthRole = function (role) {
         muniNote.style.display = 'block';
         document.getElementById('loginForm').style.display = 'flex';
         document.getElementById('citizenRegisterForm').style.display = 'none';
-        hint.textContent = currentLang === ''
+        hint.textContent = '';
     } else {
         subtabs.style.display = 'flex';
         muniNote.style.display = 'none';
