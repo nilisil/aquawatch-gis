@@ -271,7 +271,7 @@ const DEFAULT_MUNICIPALITY_USERS = [
         fullName: 'KOSKİ Sistem Yöneticisi',
         unit: 'Konya Büyükşehir / KOSKİ',
         email: 'admin@konya.bel.tr',
-        password: '123'
+        password: '1234'
     },
     {
         id: 'muni-staff-1',
@@ -367,7 +367,7 @@ window.switchAuthRole = function (role) {
         document.getElementById('loginForm').style.display = 'flex';
         document.getElementById('citizenRegisterForm').style.display = 'none';
         hint.textContent = '';
-    } else {
+        } else {
         subtabs.style.display = 'flex';
         muniNote.style.display = 'none';
         switchCitizenMode(citizenSubMode);
