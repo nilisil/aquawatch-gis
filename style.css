@@ -200,6 +200,82 @@ body.directory-body {
     margin-bottom: var(--sp-12);
 }
 
+.activity-feed {
+    display: grid;
+    gap: var(--sp-8);
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.activity-empty {
+    margin: 0;
+    padding: var(--sp-12);
+    color: var(--text-muted);
+    font-size: var(--fs-13);
+}
+
+.activity-item {
+    display: grid;
+    gap: var(--sp-4);
+    width: 100%;
+    padding: var(--sp-8);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.activity-item:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+}
+
+.activity-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-8);
+}
+
+.activity-event-label,
+.activity-item-details,
+.activity-item-summary {
+    color: var(--text-muted);
+    font-size: var(--fs-12);
+}
+
+.activity-source-name {
+    font-size: var(--fs-14);
+    font-weight: 600;
+}
+
+.activity-item-details {
+    font-variant-numeric: tabular-nums;
+}
+
+.activity-status {
+    padding: 2px var(--sp-4);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+}
+
+.activity-status--active {
+    color: var(--status-utility);
+}
+
+.activity-status--maintenance {
+    color: var(--status-maintenance);
+}
+
+.activity-status--pending {
+    color: var(--status-pending);
+}
+
 /* Form Controls */
 .field-label {
     display: block;
@@ -433,6 +509,53 @@ textarea.control-input {
     background: var(--bg-canvas);
 }
 
+.map-legend {
+    position: absolute;
+    z-index: 1000;
+    bottom: 20px;
+    left: 20px;
+    width: min(280px, calc(100% - 40px));
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+
+.map-legend-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 var(--sp-12);
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-13);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.map-legend-list {
+    padding: var(--sp-4) var(--sp-8);
+}
+
+.map-legend .legend-row {
+    min-height: 34px;
+}
+
+.map-legend.is-collapsed .map-legend-toggle {
+    border-bottom: 0;
+}
+
+.map-legend.is-collapsed .map-legend-list {
+    display: none;
+}
+
 /* Circular Markers (24px, shape + color encoded for color-vision accessibility) */
 .gis-marker {
     width: 24px;
@@ -664,6 +787,18 @@ textarea.control-input {
         border-radius: 12px 12px 0 0;
         transform: translateY(0);
         transition: transform 0.2s ease;
+    }
+
+    .map-legend {
+        top: 12px;
+        right: 12px;
+        bottom: auto;
+        left: auto;
+        width: min(260px, calc(100% - 24px));
+    }
+
+    .activity-feed {
+        max-height: 22vh;
     }
 
     .side-panel.sheet-collapsed {

@@ -18,6 +18,18 @@ const I18N = {
         reg_south: "Güney Yaylaları (Bozkır / Hadim / Taşkent)",
         reg_east: "Doğu Havzası (Ereğli / Karapınar / Halkapınar)",
         sec_legend: "Katmanlar ve Lejant",
+        activity_feed_title: "Son Gelişmeler ve Bildirimler",
+        activity_feed_empty: "Henüz yeni bir gelişme veya bildirim yok.",
+        activity_source_added: "Yeni kaynak eklendi",
+        activity_source_approved: "Kaynak onaylandı",
+        activity_issue_reported: "Arıza bildirimi",
+        activity_maintenance_alert: "Bakım uyarısı",
+        activity_quality_verified: "Su kalitesi doğrulandı",
+        activity_citizen_request: "Vatandaş kaynak önerisi",
+        activity_detail_zafer: "Hat kontrolü ve vana bakımı sürüyor.",
+        activity_detail_cihanbeyli: "Basınç kontrolü ve şebeke yıkaması sürüyor.",
+        activity_detail_quality: "pH/NTU ölçümü doğrulandı",
+        activity_detail_request: "Yeni çeşme önerisi belediye onayı bekliyor.",
         leg_potable: "İçilebilir Su",
         leg_utility: "Kullanım Suyu",
         leg_maintenance: "Bakımda",
@@ -109,6 +121,18 @@ const I18N = {
         reg_south: "Southern Highlands (Bozkır / Hadim / Taşkent)",
         reg_east: "Eastern Basin (Ereğli / Karapınar / Halkapınar)",
         sec_legend: "Layers & Legend",
+        activity_feed_title: "Live Activity & Issue Feed",
+        activity_feed_empty: "There are no recent updates or reports.",
+        activity_source_added: "New source added",
+        activity_source_approved: "Source approved",
+        activity_issue_reported: "Fault report",
+        activity_maintenance_alert: "Maintenance alert",
+        activity_quality_verified: "Water quality verified",
+        activity_citizen_request: "Citizen source request",
+        activity_detail_zafer: "Line inspection and valve maintenance are underway.",
+        activity_detail_cihanbeyli: "Pressure checks and network flushing are underway.",
+        activity_detail_quality: "pH/NTU readings verified",
+        activity_detail_request: "The new fountain suggestion is awaiting municipal approval.",
         leg_potable: "Potable Water",
         leg_utility: "Utility Water",
         leg_maintenance: "Maintenance",
@@ -213,11 +237,15 @@ function applyLanguage() {
         el.textContent = t(key);
     });
 
+    if (typeof window.updateBasemapControlLabels === 'function') window.updateBasemapControlLabels();
+
     const layerToggle = document.querySelector('.leaflet-control-layers-toggle');
     if (layerToggle) {
         layerToggle.setAttribute('data-label', t('layer_btn'));
         layerToggle.setAttribute('title', t('layer_btn'));
     }
+    const mapLegend = document.getElementById('mapLegend');
+    if (mapLegend) mapLegend.setAttribute('aria-label', t('sec_legend'));
 
     if (typeof updateAuthUI === 'function') updateAuthUI();
     if (typeof window.renderMap === 'function') window.renderMap();
@@ -623,6 +651,7 @@ let waterSources = konyaLocations.map((loc, idx) => ({
     ntu: loc.app ? (loc.cat === "Potable" ? (0.3 + (idx % 5) * 0.1).toFixed(1) : (1.5 + (idx % 4) * 0.3).toFixed(1)) : null,
     last_audit: loc.app ? `2026-12-0${(idx % 8) + 1}` : null
 }));
+const activityEvents = [];
 
 // ==========================================
 // 4. INTERACTIVE MAP VIEW (index.html)
@@ -633,17 +662,29 @@ if (document.getElementById('map')) {
     const osmStandardLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
-    }).addTo(map);
+    });
 
     const esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 19
     });
 
-    L.control.layers({
-        "Street Map": osmStandardLayer,
-        "Satellite View": esriSatelliteLayer
-    }, null, { position: 'topright' }).addTo(map);
+    let basemapControl;
+    window.updateBasemapControlLabels = function () {
+        if (basemapControl) map.removeControl(basemapControl);
+        const basemapLabels = currentLang === 'tr'
+            ? {
+                "Sokak Haritası": osmStandardLayer,
+                "Uydu Görüntüsü": esriSatelliteLayer
+            }
+            : {
+                "Street Map": osmStandardLayer,
+                "Satellite View": esriSatelliteLayer
+            };
+        basemapControl = L.control.layers(basemapLabels, null, { position: 'topright' }).addTo(map);
+    };
+    osmStandardLayer.addTo(map);
+    window.updateBasemapControlLabels();
 
     const markersCluster = L.markerClusterGroup({
         maxClusterRadius: 42,
@@ -652,7 +693,110 @@ if (document.getElementById('map')) {
     }).addTo(map);
 
     const analysisLayer = L.layerGroup().addTo(map);
+    const sourceMarkers = new Map();
     let interactionMode = null;
+    let focusedSourceId = null;
+
+    const initialActivity = [
+        { sourceName: "Zafer Yaya Bölgesi Çeşmesi", type: "maintenance_alert", minutesAgo: 7, detailKey: "activity_detail_zafer" },
+        { sourceName: "Cihanbeyli Yeniceoba Çeşmesi", type: "maintenance_alert", minutesAgo: 24, detailKey: "activity_detail_cihanbeyli" },
+        { sourceName: "Mevlana Meydanı Sebili", type: "quality_verified", minutesAgo: 51 },
+        { sourceName: "Beyşehir Göl Kenarı Sebili", type: "quality_verified", minutesAgo: 96 },
+        { sourceName: "Aydınlıkevler Parkı Yeni Çeşme Önerisi", type: "citizen_request", minutesAgo: 143, detailKey: "activity_detail_request" }
+    ];
+    const initialActivityTime = Date.now();
+    initialActivity.forEach(event => {
+        const src = waterSources.find(source => source.name === event.sourceName);
+        if (!src) throw new Error(`Activity source not found: ${event.sourceName}`);
+        activityEvents.push({
+            sourceId: src.id,
+            type: event.type,
+            status: !src.is_approved ? 'Pending' : src.status,
+            createdAt: initialActivityTime - event.minutesAgo * 60 * 1000,
+            detailKey: event.detailKey
+        });
+    });
+
+    function recordActivity(src, type) {
+        const latestTimestamp = activityEvents.reduce((latest, event) => Math.max(latest, event.createdAt), 0);
+        activityEvents.push({
+            sourceId: src.id,
+            type,
+            status: !src.is_approved ? 'Pending' : src.status,
+            createdAt: Math.max(Date.now(), latestTimestamp + 1)
+        });
+        renderActivityFeed();
+    }
+
+    function renderActivityFeed() {
+        const feed = document.getElementById('activityFeed');
+        if (!feed) return;
+        feed.replaceChildren();
+
+        if (activityEvents.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'activity-empty';
+            empty.textContent = t('activity_feed_empty');
+            feed.appendChild(empty);
+            return;
+        }
+
+        const eventLabels = {
+            source_added: 'activity_source_added',
+            source_approved: 'activity_source_approved',
+            issue_reported: 'activity_issue_reported',
+            maintenance_alert: 'activity_maintenance_alert',
+            quality_verified: 'activity_quality_verified',
+            citizen_request: 'activity_citizen_request'
+        };
+        const statusLabels = {
+            Active: 'st_active',
+            Maintenance: 'leg_maintenance',
+            Pending: 'st_pending'
+        };
+
+        activityEvents
+            .slice()
+            .sort((a, b) => b.createdAt - a.createdAt)
+            .forEach(event => {
+                const src = waterSources.find(source => source.id === event.sourceId);
+                if (!src) return;
+
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'activity-item';
+                item.onclick = () => window.focusActivitySource(src.id);
+
+                const header = document.createElement('span');
+                header.className = 'activity-item-header';
+                const eventLabel = document.createElement('span');
+                eventLabel.className = 'activity-event-label';
+                eventLabel.textContent = t(eventLabels[event.type]);
+                const status = document.createElement('span');
+                status.className = `activity-status activity-status--${event.status.toLowerCase()}`;
+                status.textContent = t(statusLabels[event.status]);
+                header.append(eventLabel, status);
+
+                const name = document.createElement('span');
+                name.className = 'activity-source-name';
+                name.textContent = src.name;
+                const summary = document.createElement('span');
+                summary.className = 'activity-item-summary';
+                if (event.type === 'quality_verified') {
+                    summary.textContent = `${t('activity_detail_quality')}: pH ${src.ph} · ${src.ntu} NTU`;
+                } else if (event.detailKey) {
+                    summary.textContent = t(event.detailKey);
+                }
+                const details = document.createElement('span');
+                details.className = 'activity-item-details';
+                details.textContent = `${src.district} · ${new Date(event.createdAt).toLocaleString(currentLang === 'tr' ? 'tr-TR' : 'en-US')}`;
+
+                item.append(header, name);
+                if (summary.textContent) item.appendChild(summary);
+                item.appendChild(details);
+                feed.appendChild(item);
+            });
+    }
 
     function getMarkerIcon(src) {
         if (!src.is_approved) {
@@ -700,6 +844,7 @@ if (document.getElementById('map')) {
 
     window.renderMap = function () {
         markersCluster.clearLayers();
+        sourceMarkers.clear();
         const showPotable = document.getElementById('chkPotable').checked;
         const showUtility = document.getElementById('chkUtility').checked;
         const showMaint = document.getElementById('chkMaintenance').checked;
@@ -728,10 +873,11 @@ if (document.getElementById('map')) {
                 reportSelect.appendChild(opt);
             }
 
-            if (!src.is_approved && (!isMuni || !showPending)) return;
-            if (src.is_approved && src.status === 'Maintenance' && !showMaint) return;
-            if (src.is_approved && src.status === 'Active' && src.category === 'Potable' && !showPotable) return;
-            if (src.is_approved && src.status === 'Active' && src.category === 'CleanUtility' && !showUtility) return;
+            const isFocused = src.id === focusedSourceId;
+            if (!isFocused && !src.is_approved && (!isMuni || !showPending)) return;
+            if (!isFocused && src.is_approved && src.status === 'Maintenance' && !showMaint) return;
+            if (!isFocused && src.is_approved && src.status === 'Active' && src.category === 'Potable' && !showPotable) return;
+            if (!isFocused && src.is_approved && src.status === 'Active' && src.category === 'CleanUtility' && !showUtility) return;
 
             const catLabel = src.category === 'Potable' ? t('leg_potable') : t('leg_utility');
             const stLabel = !src.is_approved ? t('st_pending') : (src.status === 'Active' ? t('st_active') : t('leg_maintenance'));
@@ -750,7 +896,9 @@ if (document.getElementById('map')) {
             `;
 
             const marker = L.marker([src.lat, src.lng], { icon: getMarkerIcon(src) }).bindPopup(popupHtml);
+            marker.on('click', () => map.flyTo([src.lat, src.lng], 17));
             markersCluster.addLayer(marker);
+            sourceMarkers.set(src.id, marker);
         });
 
         document.getElementById('countPotable').textContent = potableCount;
@@ -767,7 +915,36 @@ if (document.getElementById('map')) {
         }
 
         renderMunicipalityQueue();
+        renderActivityFeed();
     };
+
+    window.focusActivitySource = function (sourceId) {
+        const src = waterSources.find(source => source.id === sourceId);
+        if (!src) return;
+
+        let marker = sourceMarkers.get(src.id);
+        if (!marker) {
+            focusedSourceId = src.id;
+            window.renderMap();
+            focusedSourceId = null;
+            marker = sourceMarkers.get(src.id);
+        }
+        if (!marker) return;
+
+        markersCluster.zoomToShowLayer(marker, () => {
+            map.flyTo([src.lat, src.lng], 17);
+            marker.openPopup();
+        });
+    };
+
+    window.toggleMapLegend = function () {
+        const legend = document.getElementById('mapLegend');
+        const button = document.getElementById('mapLegendToggle');
+        const collapsed = legend.classList.toggle('is-collapsed');
+        button.setAttribute('aria-expanded', String(!collapsed));
+        document.getElementById('mapLegendIcon').textContent = collapsed ? '+' : '−';
+    };
+    L.DomEvent.disableClickPropagation(document.getElementById('mapLegend'));
 
     window.zoomToRegion = function (region) {
         const views = {
@@ -810,6 +987,7 @@ if (document.getElementById('map')) {
             src.ph = '7.2';
             src.ntu = '0.4';
             src.last_audit = '2026-12-11';
+            recordActivity(src, 'source_approved');
             renderMap();
         }
     };
@@ -902,7 +1080,7 @@ if (document.getElementById('map')) {
         }
 
         const isMuni = currentUser.role === 'municipality';
-        waterSources.push({
+        const source = {
             id: Date.now(),
             name: document.getElementById('newSourceName').value,
             district: document.getElementById('newSourceDistrict').value,
@@ -914,7 +1092,9 @@ if (document.getElementById('map')) {
             ph: isMuni ? '7.2' : null,
             ntu: isMuni ? '0.4' : null,
             last_audit: isMuni ? '2026-12-11' : null
-        });
+        };
+        waterSources.push(source);
+        recordActivity(source, 'source_added');
 
         e.target.reset();
         document.getElementById('suggestForm').classList.remove('visible');
@@ -933,6 +1113,7 @@ if (document.getElementById('map')) {
         const src = waterSources.find(s => s.id === sourceId);
         if (src) {
             src.status = 'Maintenance';
+            recordActivity(src, 'issue_reported');
             renderMap();
         }
         e.target.reset();
