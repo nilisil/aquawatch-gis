@@ -26,16 +26,18 @@ const I18N = {
         activity_maintenance_alert: "Bakım uyarısı",
         activity_quality_verified: "Su kalitesi doğrulandı",
         activity_citizen_request: "Vatandaş kaynak önerisi",
-        activity_detail_zafer: "Hat kontrolü ve vana bakımı sürüyor.",
-        activity_detail_cihanbeyli: "Basınç kontrolü ve şebeke yıkaması sürüyor.",
         activity_detail_quality: "pH/NTU ölçümü doğrulandı",
         activity_detail_request: "Yeni çeşme önerisi belediye onayı bekliyor.",
-        leg_potable: "İçilebilir Su",
-        leg_utility: "Kullanım Suyu",
+        activity_detail_cleaning: "Rutin temizlik çalışması sürüyor.",
+        activity_detail_pressure: "Basınç kontrolü ve hat bakımı sürüyor.",
+        activity_detail_repair: "Boru hattı onarımı sürüyor.",
+        cat_historic: "Tarihi Çeşme",
+        cat_sweet: "Tatlı Su Çeşmesi",
+        cat_street: "Sokak Çeşmesi",
         leg_maintenance: "Bakımda",
         leg_pending: "Onay Bekliyor",
         sec_actions: "Eylemler",
-        btn_nearest: "En Yakın İçilebilir Suyu Bul",
+        btn_nearest: "En Yakın Çeşmeyi Bul",
         btn_suggest: "Kaynak Öner",
         btn_report: "Sorun Bildir",
         form_suggest_title: "Yeni Su Kaynağı Öner",
@@ -62,17 +64,21 @@ const I18N = {
         queue_empty: "Onay bekleyen kaynak önerisi bulunmuyor.",
         msg_login_required: "Kaynak önermek veya sorun bildirmek için önce Vatandaş ya da Belediye girişi yapın.",
         msg_pick_suggest: "Önerilen nokta için harita üzerinde bir konuma tıklayın.",
-        msg_pick_nearest: "En yakın içilebilir su kaynağını bulmak için haritada konumunuzu seçin.",
+        msg_pick_nearest: "En yakın çeşmeyi bulmak için haritada konumunuzu seçin.",
         msg_coords_ok: "Konum seçildi. Bilgileri doldurup gönderebilirsiniz.",
         msg_coords_err: "Lütfen önce harita üzerinden bir konum seçin.",
         msg_suggest_ok: "Öneri kaydedildi. Belediye onayından sonra haritada yayınlanacaktır.",
         msg_report_ok: "Bildirim iletildi. Kaynak durumu bakımda olarak güncellendi.",
-        msg_nearest_res: "En yakın içilebilir su:",
+        msg_nearest_res: "En yakın çeşme:",
         pop_district: "İlçe",
         pop_category: "Kategori",
         pop_status: "Durum",
         pop_quality: "Ölçüm",
         pop_audit: "Son Kontrol",
+        pop_supervision: "KOSKİ Denetimi",
+        pop_address: "Adres",
+        quality_average: "temsili ortalama",
+        quality_note: "Gösterilen pH 7,2 temsilî ortalamadır; ölçüm veya resmî KOSKİ analiz sonucu değildir.",
         st_active: "Aktif",
         st_pending: "Onay Bekliyor",
         layer_btn: "Altlık",
@@ -129,16 +135,18 @@ const I18N = {
         activity_maintenance_alert: "Maintenance alert",
         activity_quality_verified: "Water quality verified",
         activity_citizen_request: "Citizen source request",
-        activity_detail_zafer: "Line inspection and valve maintenance are underway.",
-        activity_detail_cihanbeyli: "Pressure checks and network flushing are underway.",
         activity_detail_quality: "pH/NTU readings verified",
         activity_detail_request: "The new fountain suggestion is awaiting municipal approval.",
-        leg_potable: "Potable Water",
-        leg_utility: "Utility Water",
+        activity_detail_cleaning: "Routine cleaning is underway.",
+        activity_detail_pressure: "A pressure check and line maintenance are underway.",
+        activity_detail_repair: "Pipe repair is underway.",
+        cat_historic: "Historic Fountain",
+        cat_sweet: "Sweet Water Fountain",
+        cat_street: "Street Fountain",
         leg_maintenance: "Maintenance",
         leg_pending: "Pending Approval",
         sec_actions: "Actions",
-        btn_nearest: "Find Nearest Potable Water",
+        btn_nearest: "Find Nearest Fountain",
         btn_suggest: "Suggest Source",
         btn_report: "Report Issue",
         form_suggest_title: "Suggest New Water Source",
@@ -165,17 +173,21 @@ const I18N = {
         queue_empty: "No pending source suggestions.",
         msg_login_required: "Please log in as a Citizen or Municipality user to suggest sources or report issues.",
         msg_pick_suggest: "Click on the map to set the suggested source location.",
-        msg_pick_nearest: "Click your location on the map to find the nearest potable water.",
+        msg_pick_nearest: "Click your location on the map to find the nearest fountain.",
         msg_coords_ok: "Location captured. Complete the form and submit.",
         msg_coords_err: "Please select a location on the map first.",
         msg_suggest_ok: "Suggestion recorded. It will appear publicly once approved by the municipality.",
         msg_report_ok: "Report submitted. Source status updated to Maintenance.",
-        msg_nearest_res: "Nearest potable water:",
+        msg_nearest_res: "Nearest fountain:",
         pop_district: "District",
         pop_category: "Category",
         pop_status: "Status",
         pop_quality: "Reading",
         pop_audit: "Last Check",
+        pop_supervision: "KOSKİ Supervision",
+        pop_address: "Address",
+        quality_average: "estimated average",
+        quality_note: "The displayed pH 7.2 is a representative average, not a measured value or official KOSKİ analysis.",
         st_active: "Active",
         st_pending: "Pending Approval",
         layer_btn: "Basemap",
@@ -215,6 +227,24 @@ let currentTheme = localStorage.getItem('aquawatch_theme') || 'light';
 
 function t(key) {
     return (I18N[currentLang] && I18N[currentLang][key]) || key;
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
+function getCategoryLabelKey(category) {
+    return {
+        Historic: 'cat_historic',
+        SweetWater: 'cat_sweet',
+        Street: 'cat_street'
+    }[category] || 'cat_sweet';
 }
 
 function applyTheme() {
@@ -560,94 +590,34 @@ function updateAuthUI() {
 }
 
 // ==========================================
-// 3. KONYA-WIDE DATASET
+// 3. KOSKİ FOUNTAIN DATASET
 // ==========================================
-const konyaLocations = [
-    { name: "Mevlana Meydanı Sebili", district: "Karatay", lat: 37.8714, lng: 32.5052, cat: "Potable", st: "Active", app: true },
-    { name: "Alaaddin Tepesi Park Çeşmesi", district: "Selçuklu", lat: 37.8726, lng: 32.4925, cat: "Potable", st: "Active", app: true },
-    { name: "Kültürpark Ana İçme Noktası", district: "Selçuklu", lat: 37.8768, lng: 32.4889, cat: "Potable", st: "Active", app: true },
-    { name: "Meram Bağları Tarihi Çeşme", district: "Meram", lat: 37.8542, lng: 32.4350, cat: "Potable", st: "Active", app: true },
-    { name: "Bosna Hersek Kampüs Su İstasyonu", district: "Selçuklu", lat: 38.0155, lng: 32.5180, cat: "Potable", st: "Active", app: true },
-    { name: "Karatay Şehir Parkı Sulama & Temizlik", district: "Karatay", lat: 37.8650, lng: 32.5340, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Yazır Mahalle Parkı Kullanım Suyu", district: "Selçuklu", lat: 37.9420, lng: 32.4950, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Zafer Yaya Bölgesi Çeşmesi", district: "Meram", lat: 37.8695, lng: 32.4890, cat: "Potable", st: "Maintenance", app: true },
-    { name: "Sille Baraj Parkı Kullanım Noktası", district: "Selçuklu", lat: 37.9260, lng: 32.4210, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Hocacihan Parkı İçme Çeşmesi", district: "Selçuklu", lat: 37.8820, lng: 32.4580, cat: "Potable", st: "Active", app: true },
-    { name: "Kozağaç Parkı Su Noktası", district: "Meram", lat: 37.8210, lng: 32.4650, cat: "Potable", st: "Active", app: true },
-    { name: "Fetihkent Parkı Kullanım Suyu", district: "Karatay", lat: 37.8840, lng: 32.5280, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Otogar Meydanı Sebili", district: "Selçuklu", lat: 37.9510, lng: 32.5120, cat: "Potable", st: "Active", app: true },
-    { name: "Adliye Parkı Çeşmesi", district: "Karatay", lat: 37.8580, lng: 32.5480, cat: "Potable", st: "Active", app: true },
-    { name: "Dutlu Kırı Parkı İçme Suyu", district: "Meram", lat: 37.8390, lng: 32.4410, cat: "Potable", st: "Active", app: true },
-    { name: "Kulu Düden Gölü Park Çeşmesi", district: "Kulu", lat: 39.0910, lng: 33.0780, cat: "Potable", st: "Active", app: true },
-    { name: "Kulu Merkez Camii Sebili", district: "Kulu", lat: 39.0945, lng: 33.0815, cat: "Potable", st: "Active", app: true },
-    { name: "Kulu Sanayi Kullanım Suyu", district: "Kulu", lat: 39.0750, lng: 33.0650, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Cihanbeyli Belediye Parkı Çeşmesi", district: "Cihanbeyli", lat: 38.6580, lng: 32.9240, cat: "Potable", st: "Active", app: true },
-    { name: "Cihanbeyli Gölyazı Kullanım Noktası", district: "Cihanbeyli", lat: 38.5420, lng: 33.2150, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Cihanbeyli Yeniceoba Çeşmesi", district: "Cihanbeyli", lat: 38.8850, lng: 32.7820, cat: "Potable", st: "Maintenance", app: true },
-    { name: "Altınekin Merkez Park Çeşmesi", district: "Altınekin", lat: 38.3080, lng: 32.8710, cat: "Potable", st: "Active", app: true },
-    { name: "Altınekin Zıvarık Kullanım Suyu", district: "Altınekin", lat: 38.3150, lng: 32.8850, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Sarayönü İstasyon Parkı Sebili", district: "Sarayönü", lat: 38.2620, lng: 32.4040, cat: "Potable", st: "Active", app: true },
-    { name: "Sarayönü Ladik Tarihi Çeşme", district: "Sarayönü", lat: 38.1750, lng: 32.4380, cat: "Potable", st: "Active", app: true },
-    { name: "Kadınhanı Meydan Çeşmesi", district: "Kadınhanı", lat: 38.2390, lng: 32.2110, cat: "Potable", st: "Active", app: true },
-    { name: "Kadınhanı Park Sulama Noktası", district: "Kadınhanı", lat: 38.2450, lng: 32.2250, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Yunak Merkez Park Sebili", district: "Yunak", lat: 38.8140, lng: 31.7320, cat: "Potable", st: "Active", app: true },
-    { name: "Yunak Turgut Kasabası Çeşmesi", district: "Yunak", lat: 38.6850, lng: 31.8450, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Çeltik İlçe Meydanı Çeşmesi", district: "Çeltik", lat: 39.0280, lng: 31.7920, cat: "Potable", st: "Active", app: true },
-    { name: "Tuzlukçu Belediye Parkı Su Noktası", district: "Tuzlukçu", lat: 38.4760, lng: 31.6280, cat: "Potable", st: "Active", app: true },
-    { name: "Beyşehir Göl Kenarı Sebili", district: "Beyşehir", lat: 37.6780, lng: 31.7210, cat: "Potable", st: "Active", app: true },
-    { name: "Beyşehir Eşrefoğlu Meydan Çeşmesi", district: "Beyşehir", lat: 37.6835, lng: 31.7185, cat: "Potable", st: "Active", app: true },
-    { name: "Beyşehir Karaburun Kullanım Suyu", district: "Beyşehir", lat: 37.7520, lng: 31.6450, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Seydişehir Kuğulu Park Çeşmesi", district: "Seydişehir", lat: 37.4190, lng: 31.8450, cat: "Potable", st: "Active", app: true },
-    { name: "Seydişehir Merkez Meydan Sebili", district: "Seydişehir", lat: 37.4185, lng: 31.8490, cat: "Potable", st: "Active", app: true },
-    { name: "Seydişehir Termal Bölge Kullanım Suyu", district: "Seydişehir", lat: 37.4320, lng: 31.8620, cat: "CleanUtility", st: "Maintenance", app: true },
-    { name: "Akşehir Nasreddin Hoca Meydan Çeşmesi", district: "Akşehir", lat: 38.3560, lng: 31.4160, cat: "Potable", st: "Active", app: true },
-    { name: "Akşehir Hıdırlık Mesire Su Noktası", district: "Akşehir", lat: 38.3480, lng: 31.4090, cat: "Potable", st: "Active", app: true },
-    { name: "Akşehir Park Kullanım Suyu", district: "Akşehir", lat: 38.3620, lng: 31.4250, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Ilgın Kaplıcalar Bölgesi Sebili", district: "Ilgın", lat: 38.2810, lng: 31.9120, cat: "Potable", st: "Active", app: true },
-    { name: "Ilgın Fahrettin Altay Park Çeşmesi", district: "Ilgın", lat: 38.2780, lng: 31.9180, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Doğanhisar Merkez Park Çeşmesi", district: "Doğanhisar", lat: 38.1460, lng: 31.6760, cat: "Potable", st: "Active", app: true },
-    { name: "Hüyük Göl Kıyısı Kullanım Suyu", district: "Hüyük", lat: 37.9480, lng: 31.5960, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Derebucak Çamlık Mesire Çeşmesi", district: "Derebucak", lat: 37.3920, lng: 31.5080, cat: "Potable", st: "Active", app: true },
-    { name: "Çumra Merkez Park Sebili", district: "Çumra", lat: 37.5730, lng: 32.7740, cat: "Potable", st: "Active", app: true },
-    { name: "Çumra Çatalhöyük Ziyaretçi Çeşmesi", district: "Çumra", lat: 37.6670, lng: 32.8280, cat: "Potable", st: "Active", app: true },
-    { name: "Çumra Sulama Kanalı Yanı Kullanım Suyu", district: "Çumra", lat: 37.5650, lng: 32.7900, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Bozkır Çarşamba Çayı Park Çeşmesi", district: "Bozkır", lat: 37.1890, lng: 32.2460, cat: "Potable", st: "Active", app: true },
-    { name: "Bozkır Hisarlık Yayla Suyu", district: "Bozkır", lat: 37.1520, lng: 32.2150, cat: "Potable", st: "Active", app: true },
-    { name: "Hadim Yerköprü Şelalesi Çeşmesi", district: "Hadim", lat: 37.0680, lng: 32.4520, cat: "Potable", st: "Active", app: true },
-    { name: "Hadim Merkez Meydan Sebili", district: "Hadim", lat: 36.9880, lng: 32.4560, cat: "Potable", st: "Active", app: true },
-    { name: "Taşkent Sultan Pınarı Çeşmesi", district: "Taşkent", lat: 36.9240, lng: 32.4920, cat: "Potable", st: "Active", app: true },
-    { name: "Güneysınır Merkez Park Su Noktası", district: "Güneysınır", lat: 37.2650, lng: 32.7240, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Ahırlı Merkez Çeşmesi", district: "Ahırlı", lat: 37.2390, lng: 32.1210, cat: "Potable", st: "Active", app: true },
-    { name: "Yalıhüyük Suğla Gölü Park Çeşmesi", district: "Yalıhüyük", lat: 37.3010, lng: 32.0850, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Ereğli Atatürk Parkı Su Noktası", district: "Ereğli", lat: 37.5120, lng: 34.0480, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Ereğli Ulu Camii Meydan Sebili", district: "Ereğli", lat: 37.5145, lng: 34.0510, cat: "Potable", st: "Active", app: true },
-    { name: "Ereğli İvriz Kaya Anıtı Kaynak Suyu", district: "Ereğli", lat: 37.4090, lng: 34.1720, cat: "Potable", st: "Active", app: true },
-    { name: "Ereğli İstasyon Parkı Çeşmesi", district: "Ereğli", lat: 37.5080, lng: 34.0410, cat: "Potable", st: "Maintenance", app: true },
-    { name: "Karapınar Meke Gölü Seyir Çeşmesi", district: "Karapınar", lat: 37.6850, lng: 33.6380, cat: "Potable", st: "Active", app: true },
-    { name: "Karapınar Merkez Park Sebili", district: "Karapınar", lat: 37.7160, lng: 33.5510, cat: "Potable", st: "Active", app: true },
-    { name: "Karapınar Tarım Kullanım Suyu", district: "Karapınar", lat: 37.7240, lng: 33.5680, cat: "CleanUtility", st: "Active", app: true },
-    { name: "Emirgazi Meydan Çeşmesi", district: "Emirgazi", lat: 37.9020, lng: 33.8380, cat: "Potable", st: "Active", app: true },
-    { name: "Halkapınar Zanapa Kaynak Çeşmesi", district: "Halkapınar", lat: 37.4320, lng: 34.1880, cat: "Potable", st: "Active", app: true },
-    // Pending Citizen Suggestions
-    { name: "Aydınlıkevler Parkı Yeni Çeşme Önerisi", district: "Selçuklu", lat: 37.8950, lng: 32.4980, cat: "Potable", st: "Pending", app: false },
-    { name: "Havzan Mahallesi Sokak Çeşmesi", district: "Meram", lat: 37.8610, lng: 32.4720, cat: "CleanUtility", st: "Pending", app: false },
-    { name: "Kulu Yeni Mahalle Park Önerisi", district: "Kulu", lat: 39.0880, lng: 33.0910, cat: "Potable", st: "Pending", app: false },
-    { name: "Beyşehir Yeni Sahil Yolu Sebili", district: "Beyşehir", lat: 37.6720, lng: 31.7290, cat: "Potable", st: "Pending", app: false },
-    { name: "Ereğli Cahı Mahallesi Kullanım Suyu", district: "Ereğli", lat: 37.5210, lng: 34.0620, cat: "CleanUtility", st: "Pending", app: false }
-];
+if (!Array.isArray(window.KOSKI_FOUNTAINS)) {
+    throw new Error('KOSKİ fountain data is missing. Load koski_data.js before app.js.');
+}
 
-let waterSources = konyaLocations.map((loc, idx) => ({
-    id: idx + 1,
-    name: loc.name,
-    district: loc.district,
-    category: loc.cat,
-    status: loc.st,
-    is_approved: loc.app,
-    lat: loc.lat,
-    lng: loc.lng,
-    ph: loc.app ? (7.0 + ((idx % 9) * 0.1)).toFixed(1) : null,
-    ntu: loc.app ? (loc.cat === "Potable" ? (0.3 + (idx % 5) * 0.1).toFixed(1) : (1.5 + (idx % 4) * 0.3).toFixed(1)) : null,
-    last_audit: loc.app ? `2026-12-0${(idx % 8) + 1}` : null
+const MAINTENANCE_SOURCE_IDS = new Set([
+    'historic-1',
+    'sweetwater-1',
+    'street-1',
+    'street-2',
+    'street-6'
+]);
+
+let waterSources = window.KOSKI_FOUNTAINS.map(source => ({
+    id: source.id,
+    name: source.name,
+    district: source.district,
+    category: source.category,
+    status: MAINTENANCE_SOURCE_IDS.has(source.id) ? 'Maintenance' : 'Active',
+    is_approved: true,
+    lat: source.lat,
+    lng: source.lng,
+    officialStatus: source.officialStatus,
+    address: source.address,
+    ph: '7.2',
+    ntu: null,
+    last_audit: null
 }));
 const activityEvents = [];
 
@@ -686,6 +656,7 @@ if (document.getElementById('map')) {
 
     const markersCluster = L.markerClusterGroup({
         maxClusterRadius: 42,
+        disableClusteringAtZoom: 17,
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false
     }).addTo(map);
@@ -696,19 +667,19 @@ if (document.getElementById('map')) {
     let focusedSourceId = null;
 
     const initialActivity = [
-        { sourceName: "Zafer Yaya Bölgesi Çeşmesi", type: "maintenance_alert", minutesAgo: 7, detailKey: "activity_detail_zafer" },
-        { sourceName: "Cihanbeyli Yeniceoba Çeşmesi", type: "maintenance_alert", minutesAgo: 24, detailKey: "activity_detail_cihanbeyli" },
-        { sourceName: "Mevlana Meydanı Sebili", type: "quality_verified", minutesAgo: 51 },
-        { sourceName: "Beyşehir Göl Kenarı Sebili", type: "quality_verified", minutesAgo: 96 },
-        { sourceName: "Aydınlıkevler Parkı Yeni Çeşme Önerisi", type: "citizen_request", minutesAgo: 143, detailKey: "activity_detail_request" }
+        { sourceId: 'historic-1', minutesAgo: 7, detailKey: 'activity_detail_cleaning' },
+        { sourceId: 'sweetwater-1', minutesAgo: 24, detailKey: 'activity_detail_pressure' },
+        { sourceId: 'street-1', minutesAgo: 51, detailKey: 'activity_detail_repair' },
+        { sourceId: 'street-2', minutesAgo: 96, detailKey: 'activity_detail_cleaning' },
+        { sourceId: 'street-6', minutesAgo: 143, detailKey: 'activity_detail_pressure' }
     ];
     const initialActivityTime = Date.now();
     initialActivity.forEach(event => {
-        const src = waterSources.find(source => source.name === event.sourceName);
-        if (!src) throw new Error(`Activity source not found: ${event.sourceName}`);
+        const src = waterSources.find(source => source.id === event.sourceId);
+        if (!src) throw new Error(`Maintenance source not found: ${event.sourceId}`);
         activityEvents.push({
             sourceId: src.id,
-            type: event.type,
+            type: 'maintenance_alert',
             status: !src.is_approved ? 'Pending' : src.status,
             createdAt: initialActivityTime - event.minutesAgo * 60 * 1000,
             detailKey: event.detailKey
@@ -797,36 +768,45 @@ if (document.getElementById('map')) {
     }
 
     function getMarkerIcon(src) {
+        const categoryMarkers = {
+            Historic: {
+                className: 'gis-marker--historic',
+                label: 'cat_historic',
+                svg: '<path d="M4 20h16M6 20V10a6 6 0 0 1 12 0v10M9 10a3 3 0 0 1 6 0v10"/>'
+            },
+            SweetWater: {
+                className: 'gis-marker--sweet',
+                label: 'cat_sweet',
+                svg: '<path fill="#fff" stroke="none" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'
+            },
+            Street: {
+                className: 'gis-marker--street',
+                label: 'cat_street',
+                svg: '<path d="M4 9h16M7 9V6h10v3m-7 0v5a2 2 0 0 0 2 2h2m1-7v4m-1 0h3m-2 0v2"/>'
+            }
+        };
+        let markerClass;
+        let markerLabel;
+        let svg;
+
         if (!src.is_approved) {
-            return L.divIcon({
-                className: '',
-                html: `<div class="gis-marker gis-marker--pending" title="${t('leg_pending')}"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></div>`,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12],
-                popupAnchor: [0, -12]
-            });
+            markerClass = 'gis-marker--pending';
+            markerLabel = 'leg_pending';
+            svg = '<circle cx="12" cy="12" r="6"/>';
+        } else if (src.status === 'Maintenance') {
+            markerClass = 'gis-marker--maintenance';
+            markerLabel = 'leg_maintenance';
+            svg = '<path d="M12 3 2.5 20h19L12 3zM12 9v5m0 3h.01"/>';
+        } else {
+            const marker = categoryMarkers[src.category] || categoryMarkers.SweetWater;
+            markerClass = marker.className;
+            markerLabel = marker.label;
+            svg = marker.svg;
         }
-        if (src.status === 'Maintenance') {
-            return L.divIcon({
-                className: '',
-                html: `<div class="gis-marker gis-marker--maintenance" title="${t('leg_maintenance')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 4L2 20h20L12 4zm0 5l5.5 9h-11L12 9z"/></svg></div>`,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12],
-                popupAnchor: [0, -12]
-            });
-        }
-        if (src.category === 'Potable') {
-            return L.divIcon({
-                className: '',
-                html: `<div class="gis-marker gis-marker--potable" title="${t('leg_potable')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>`,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12],
-                popupAnchor: [0, -12]
-            });
-        }
+
         return L.divIcon({
             className: '',
-            html: `<div class="gis-marker gis-marker--utility" title="${t('leg_utility')}"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/></svg></div>`,
+            html: `<div class="gis-marker ${markerClass}" title="${t(markerLabel)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div>`,
             iconSize: [24, 24],
             iconAnchor: [12, 12],
             popupAnchor: [0, -12]
@@ -843,14 +823,16 @@ if (document.getElementById('map')) {
     window.renderMap = function () {
         markersCluster.clearLayers();
         sourceMarkers.clear();
-        const showPotable = document.getElementById('chkPotable').checked;
-        const showUtility = document.getElementById('chkUtility').checked;
+        const categoryFilters = {
+            Historic: document.getElementById('chkHistoric').checked,
+            SweetWater: document.getElementById('chkSweetWater').checked,
+            Street: document.getElementById('chkStreet').checked
+        };
         const showMaint = document.getElementById('chkMaintenance').checked;
         const showPending = document.getElementById('chkPending').checked;
         const isMuni = currentUser && currentUser.role === 'municipality';
 
-        let potableCount = 0;
-        let utilityCount = 0;
+        const categoryCounts = { Historic: 0, SweetWater: 0, Street: 0 };
         let maintCount = 0;
         let pendingCount = 0;
 
@@ -862,8 +844,7 @@ if (document.getElementById('map')) {
                 pendingCount++;
             } else {
                 if (src.status === 'Maintenance') maintCount++;
-                if (src.category === 'Potable') potableCount++;
-                else utilityCount++;
+                if (categoryCounts[src.category] !== undefined) categoryCounts[src.category]++;
 
                 const opt = document.createElement('option');
                 opt.value = src.id;
@@ -874,22 +855,25 @@ if (document.getElementById('map')) {
             const isFocused = src.id === focusedSourceId;
             if (!isFocused && !src.is_approved && (!isMuni || !showPending)) return;
             if (!isFocused && src.is_approved && src.status === 'Maintenance' && !showMaint) return;
-            if (!isFocused && src.is_approved && src.status === 'Active' && src.category === 'Potable' && !showPotable) return;
-            if (!isFocused && src.is_approved && src.status === 'Active' && src.category === 'CleanUtility' && !showUtility) return;
+            if (!isFocused && src.is_approved && !categoryFilters[src.category]) return;
 
-            const catLabel = src.category === 'Potable' ? t('leg_potable') : t('leg_utility');
+            const catLabel = t(getCategoryLabelKey(src.category));
             const stLabel = !src.is_approved ? t('st_pending') : (src.status === 'Active' ? t('st_active') : t('leg_maintenance'));
-            const qualityText = src.ph ? `pH ${src.ph} · ${src.ntu} NTU` : '—';
+            const qualityText = src.ph
+                ? `pH ${src.ph}${src.ntu ? ` · ${src.ntu} NTU` : ` (${t('quality_average')})`}`
+                : '—';
             const auditText = src.last_audit || '—';
 
             const popupHtml = `
-                <div class="popup-header">${src.name}</div>
+                <div class="popup-header">${escapeHtml(src.name)}</div>
                 <table class="popup-table">
-                    <tr><th>${t('pop_district')}</th><td>${src.district}</td></tr>
+                    <tr><th>${t('pop_district')}</th><td>${escapeHtml(src.district)}</td></tr>
                     <tr><th>${t('pop_category')}</th><td>${catLabel}</td></tr>
                     <tr><th>${t('pop_status')}</th><td>${stLabel}</td></tr>
                     <tr><th>${t('pop_quality')}</th><td>${qualityText}</td></tr>
                     <tr><th>${t('pop_audit')}</th><td>${auditText}</td></tr>
+                    ${src.officialStatus ? `<tr><th>${t('pop_supervision')}</th><td>${escapeHtml(src.officialStatus)}</td></tr>` : ''}
+                    ${src.address ? `<tr><th>${t('pop_address')}</th><td>${escapeHtml(src.address)}</td></tr>` : ''}
                 </table>
             `;
 
@@ -899,8 +883,9 @@ if (document.getElementById('map')) {
             sourceMarkers.set(src.id, marker);
         });
 
-        document.getElementById('countPotable').textContent = potableCount;
-        document.getElementById('countUtility').textContent = utilityCount;
+        document.getElementById('countHistoric').textContent = categoryCounts.Historic;
+        document.getElementById('countSweetWater').textContent = categoryCounts.SweetWater;
+        document.getElementById('countStreet').textContent = categoryCounts.Street;
         document.getElementById('countMaintenance').textContent = maintCount;
         document.getElementById('countPending').textContent = pendingCount;
 
@@ -929,10 +914,16 @@ if (document.getElementById('map')) {
         }
         if (!marker) return;
 
-        markersCluster.zoomToShowLayer(marker, () => {
-            map.flyTo([src.lat, src.lng], 17);
-            marker.openPopup();
-        });
+        const revealMarker = () => {
+            markersCluster.zoomToShowLayer(marker, () => marker.openPopup());
+        };
+        const target = L.latLng(src.lat, src.lng);
+        if (map.getZoom() === 17 && map.getCenter().equals(target)) {
+            revealMarker();
+            return;
+        }
+        map.once('moveend', revealMarker);
+        map.flyTo([src.lat, src.lng], 17);
     };
 
     window.toggleMapLegend = function () {
@@ -966,8 +957,8 @@ if (document.getElementById('map')) {
         }
         container.innerHTML = pending.map(s => `
             <div class="queue-item">
-                <div class="queue-item-title">${s.name}</div>
-                <div class="queue-item-meta">${s.district} · ${s.category === 'Potable' ? t('leg_potable') : t('leg_utility')} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</div>
+                <div class="queue-item-title">${escapeHtml(s.name)}</div>
+                <div class="queue-item-meta">${escapeHtml(s.district)} · ${t(getCategoryLabelKey(s.category))} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</div>
                 <div class="queue-actions">
                     <button type="button" class="btn-primary" onclick="approveSource(${s.id})">${t('btn_approve')}</button>
                     <button type="button" class="btn-danger-outline" onclick="rejectSource(${s.id})">${t('btn_reject')}</button>
@@ -1038,11 +1029,11 @@ if (document.getElementById('map')) {
             setFeedback(t('msg_coords_ok'));
         } else if (interactionMode === 'nearest') {
             analysisLayer.clearLayers();
-            const activePotable = waterSources.filter(s => s.is_approved && s.status === 'Active' && s.category === 'Potable');
-            if (activePotable.length === 0) return;
+            const activeFountains = waterSources.filter(s => s.is_approved && s.status === 'Active');
+            if (activeFountains.length === 0) return;
 
             const userPt = turf.point([lng, lat]);
-            const pts = turf.featureCollection(activePotable.map(s => turf.point([s.lng, s.lat], s)));
+            const pts = turf.featureCollection(activeFountains.map(s => turf.point([s.lng, s.lat], s)));
             const nearest = turf.nearestPoint(userPt, pts);
             const distKm = turf.distance(userPt, nearest, { units: 'kilometers' });
 
@@ -1107,8 +1098,8 @@ if (document.getElementById('map')) {
             openAuthModal('citizen');
             return;
         }
-        const sourceId = Number(document.getElementById('reportSourceSelect').value);
-        const src = waterSources.find(s => s.id === sourceId);
+        const sourceId = document.getElementById('reportSourceSelect').value;
+        const src = waterSources.find(s => String(s.id) === sourceId);
         if (src) {
             src.status = 'Maintenance';
             recordActivity(src, 'issue_reported');
@@ -1156,17 +1147,20 @@ if (document.getElementById('directoryTableBody')) {
         }
 
         tbody.innerHTML = filtered.map(s => {
-            const catLabel = s.category === 'Potable' ? t('leg_potable') : t('leg_utility');
+            const catLabel = t(getCategoryLabelKey(s.category));
             const stColor = s.status === 'Active' ? 'var(--status-utility)' : 'var(--status-maintenance)';
             const stLabel = s.status === 'Active' ? t('st_active') : t('leg_maintenance');
+            const qualityLabel = s.ph
+                ? `pH ${s.ph}${s.ntu ? ` · ${s.ntu} NTU` : ` (${t('quality_average')})`}`
+                : '—';
             return `
                 <tr>
                     <td>#${s.id}</td>
-                    <td><strong>${s.name}</strong></td>
-                    <td>${s.district}</td>
+                    <td><strong>${escapeHtml(s.name)}</strong></td>
+                    <td>${escapeHtml(s.district)}</td>
                     <td>${catLabel}</td>
                     <td><span class="status-dot" style="background:${stColor};"></span>${stLabel}</td>
-                    <td>pH ${s.ph} · ${s.ntu} NTU</td>
+                    <td>${qualityLabel}</td>
                     <td>${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</td>
                     <td>${s.last_audit || '—'}</td>
                 </tr>

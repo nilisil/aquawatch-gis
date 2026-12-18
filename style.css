@@ -568,17 +568,23 @@ textarea.control-input {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
 }
 
-.gis-marker--potable {
-    background: var(--status-potable);
+.gis-marker--historic {
+    background: #b45309;
+    border-radius: 5px;
 }
 
-.gis-marker--utility {
-    background: var(--status-utility);
+.gis-marker--sweet {
+    background: #0f5268;
+}
+
+.gis-marker--street {
+    background: #2563eb;
+    border-radius: 5px;
 }
 
 .gis-marker--maintenance {
-    background: var(--status-maintenance);
-    border-radius: 5px; /* Square-rounded shape differentiates maintenance */
+    background: #dc2626;
+    border-radius: 5px;
 }
 
 .gis-marker--pending {
@@ -699,6 +705,12 @@ textarea.control-input {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
+}
+
+.directory-data-note {
+    margin: calc(-1 * var(--sp-8)) 0;
+    color: var(--text-muted);
+    font-size: var(--fs-13);
 }
 
 .directory-table-wrap {

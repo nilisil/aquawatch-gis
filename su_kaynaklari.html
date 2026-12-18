@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AquaWatch GIS — Su Kaynakları Envanteri</title>
     <link rel="stylesheet" href="tokens.css" />
-    <link rel="stylesheet" href="style.css?v=20261213-feed" />
+    <link rel="stylesheet" href="style.css?v=20261218-koski" />
 </head>
 <body class="directory-body">
 
@@ -39,8 +39,9 @@
             <label for="categoryFilter" class="field-label" data-i18n="lbl_category">Kategori</label>
             <select id="categoryFilter" class="control-input" onchange="filterDirectory()">
                 <option value="ALL" data-i18n="opt_all_cat">Tüm Kategoriler</option>
-                <option value="Potable" data-i18n="leg_potable">İçilebilir Su</option>
-                <option value="CleanUtility" data-i18n="leg_utility">Kullanım Suyu</option>
+                <option value="Historic" data-i18n="cat_historic">Tarihi Çeşme</option>
+                <option value="SweetWater" data-i18n="cat_sweet">Tatlı Su Çeşmesi</option>
+                <option value="Street" data-i18n="cat_street">Sokak Çeşmesi</option>
             </select>
         </div>
         <div>
@@ -52,6 +53,8 @@
             </select>
         </div>
     </div>
+
+    <p class="directory-data-note" data-i18n="quality_note">Gösterilen pH 7,2 temsilî ortalamadır; ölçüm veya resmî KOSKİ analiz sonucu değildir.</p>
 
     <div class="directory-table-wrap">
         <table class="data-table">
@@ -72,6 +75,7 @@
     </div>
 </main>
 
-<script src="app.js?v=20261213-auth"></script>
+<script src="koski_data.js"></script>
+<script src="app.js?v=20261218-koski"></script>
 </body>
 </html>
