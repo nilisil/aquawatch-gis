@@ -397,7 +397,7 @@ window.switchAuthRole = function (role) {
         document.getElementById('loginForm').style.display = 'flex';
         document.getElementById('citizenRegisterForm').style.display = 'none';
         hint.textContent = '';
-    } else {
+        } else {
         subtabs.style.display = 'flex';
         muniNote.style.display = 'none';
         switchCitizenMode(citizenSubMode);

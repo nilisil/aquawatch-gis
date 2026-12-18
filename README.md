@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # AquaWatch GIS: Konya Fountain Access Map
+=======
+# AquaWatch: Clean & Potable Water Access Map
+>>>>>>> 093b309b75377623e6987fc897ca51845c2ab3c8
 
 [![Live Demo](https://img.shields.io/badge/Live_Map-GitHub_Pages-0f5268?style=flat-square)](https://nilisil.github.io/aquawatch-gis/)
 ![Stack](https://img.shields.io/badge/GIS-Leaflet_%2B_MarkerCluster_%2B_Turf.js-15803d?style=flat-square)
